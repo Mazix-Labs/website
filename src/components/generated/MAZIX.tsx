@@ -68,6 +68,7 @@ const SERVICES = [
     blurb:
       'Web software, mobile apps and full-stack products designed and built end to end, from the interface people touch to the infrastructure underneath, including turning proprietary expertise into AI-native products people pay for.',
     tags: ['Full-stack products', 'Web & mobile apps', 'Product & UX'],
+    more: { href: '/custom-software/', label: 'More on custom software' },
   },
   {
     id: '002',
@@ -82,6 +83,7 @@ const SERVICES = [
     blurb:
       'Production-grade AI systems, agents and copilots that take real work off people’s plates: grounded, evaluated and integrated with the tools you already run on.',
     tags: ['LLM systems', 'Agents & copilots', 'Evaluation'],
+    more: { href: '/ai-agents/', label: 'More on AI agents' },
   },
   {
     id: '004',
@@ -89,6 +91,7 @@ const SERVICES = [
     blurb:
       'Automating complex workflows and repetitive processes with dependable systems that people across the organisation actually adopt.',
     tags: ['Workflow automation', 'Ops tooling', 'Human-in-the-loop'],
+    more: { href: '/ai-automation/', label: 'More on AI automation' },
   },
   {
     id: '005',
@@ -442,6 +445,13 @@ export const MAZIX: React.FC = () => {
             </nav>
             <div className="flex items-center gap-3">
               <a
+                href="/fr/"
+                aria-label="Voir le site en français"
+                className="px-2 py-2 text-sm font-medium text-neutral-600 transition-colors hover:text-[#0b0d10]"
+              >
+                FR
+              </a>
+              <a
                 href={CAL}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -635,6 +645,15 @@ export const MAZIX: React.FC = () => {
                       </span>
                     ))}
                   </div>
+                  {s.more && (
+                    <a
+                      href={s.more.href}
+                      className="group mt-7 inline-flex items-center gap-2 self-start font-medium text-[#12355b]"
+                    >
+                      {s.more.label}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>

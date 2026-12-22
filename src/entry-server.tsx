@@ -2,9 +2,11 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App.tsx';
 
-export const render = () =>
+export { HOME, PAGES } from './pages';
+
+export const render = (path: string) =>
   renderToString(
     <StrictMode>
-      <App />
+      <App path={path} />
     </StrictMode>
   );
