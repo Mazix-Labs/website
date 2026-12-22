@@ -1,0 +1,457 @@
+/* Motion pieces. Colours come from the MAZIX palette; pen and carbon come
+   from the paper forms in the demo. */
+.demo {
+  --ink: #0b0d10;
+  --navy: #12355b;
+  --soft: #55534b;
+  --pen: #2746a6;
+  --carbon: #f4dc6e;
+}
+/* The document */
+.demo .tabs {
+  display: flex;
+  gap: 0.25rem 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 0.75rem;
+}
+.demo .tabs button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font: inherit;
+  color: var(--soft);
+  cursor: pointer;
+}
+.demo .tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--pen);
+}
+.demo .stage {
+  --row: 4.1rem;
+  position: relative;
+  height: calc(var(--row) * 7.3);
+  touch-action: pan-y;
+  user-select: none;
+}
+.demo .layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1.15fr repeat(5, 1fr) 1.15fr;
+}
+.demo .layer > * {
+  padding-inline: clamp(0.9rem, 3vw, 2.5rem);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 4.6rem 1fr;
+  column-gap: 0.75rem;
+}
+.demo .layer .head {
+  grid-template-columns: 1fr auto;
+}
+.demo .head strong {
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.9rem);
+  letter-spacing: -0.02em;
+}
+.demo .label {
+  font-size: 0.9375rem;
+}
+.demo .app {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px #cfd8e3,
+    0 1.5rem 3rem -1.5rem #12355b55;
+  overflow: hidden;
+}
+.demo .app .head {
+  background: var(--navy);
+  color: #fff;
+}
+.demo .live {
+  font-size: 0.9375rem;
+  color: #cfe0f4;
+}
+.demo .app .row {
+  border-bottom: 1px solid #e6ebf1;
+}
+.demo .app .label {
+  color: #5b6775;
+}
+.demo .app .value {
+  font-weight: 700;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.3rem);
+  justify-self: end;
+  text-align: right;
+}
+.demo .note {
+  grid-column: 2;
+  justify-self: end;
+  font-size: 0.875rem;
+  margin-top: -0.9rem;
+  color: #5b6775;
+}
+.demo .note.ok {
+  color: #1c6b42;
+}
+.demo .note.wait {
+  color: #8a4b00;
+}
+.demo .app .foot {
+  grid-template-columns: 1fr;
+  justify-items: end;
+}
+.demo .result {
+  font-weight: 700;
+  color: var(--navy);
+  text-align: right;
+}
+.demo .paper {
+  background: #fffdf3;
+  clip-path: inset(-2rem calc(100% - var(--split)) -2rem -2rem);
+  box-shadow: 0 1.5rem 3rem -1.5rem #4a483f66;
+  border: 1px solid #cbc6b2;
+  color: #37352c;
+}
+.demo .paper .head {
+  border-bottom: 3px double #37352c;
+}
+.demo .number {
+  color: #a83226;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.demo .paper .row {
+  border-bottom: 1px solid #b9cbe0;
+}
+.demo .pen {
+  font-family: 'Reenie Beanie', 'Segoe Print', cursive;
+  color: var(--pen);
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  line-height: 1;
+  white-space: nowrap;
+  transform-origin: left;
+  justify-self: start;
+}
+.demo .pen s {
+  text-decoration-thickness: 2px;
+  opacity: 0.75;
+}
+.demo .paper .foot {
+  grid-template-columns: 1fr;
+}
+.demo .sticky {
+  background: var(--carbon);
+  color: #37352c;
+  padding: 0.5rem 1rem 0.4rem;
+  rotate: -2.5deg;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+  box-shadow: 0 6px 10px -6px #0006;
+}
+.demo .edge {
+  position: absolute;
+  inset-block: -1rem;
+  left: var(--split);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.demo .edge span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+.demo .stage input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.demo .stage:has(input:focus-visible) .edge span {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+}
+
+.demo .tabs {
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.demo .tabs button {
+  border: 0;
+  border-radius: 99px;
+  padding: 0 1rem;
+  background: rgb(10 10 10 / 5%);
+  font-size: 0.875rem;
+}
+.demo .tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+}
+.demo .paper {
+  border-radius: 1rem 2px 2px 1rem;
+}
+.demo .hint {
+  margin-top: 1.75rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+@media (min-width: 44rem) {
+  .demo .stage {
+    --row: 4.6rem;
+  }
+  .demo .layer > * {
+    grid-template-columns: 8rem 1fr;
+  }
+  .demo .app .row {
+    grid-template-columns: 8rem 1fr 13rem;
+  }
+  .demo .app .note {
+    grid-column: 3;
+    margin: 0;
+    text-align: right;
+    font-size: 1rem;
+  }
+}
+
+/* Headline words rise once on load. Without CSS animation they are just there. */
+.rise {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.35em;
+  vertical-align: bottom;
+}
+.rise > span {
+  display: inline-block;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+@keyframes rise {
+  from {
+    transform: translateY(1.5em) rotate(4deg);
+  }
+}
+
+.flow-dash {
+  stroke-dasharray: 10 60;
+  animation: flow 1.3s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -70;
+  }
+}
+
+/* Service drawings */
+.scene-wipe {
+  animation: wipe 6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+.scene-wipe-edge {
+  animation: wipe-edge 6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+@keyframes wipe {
+  0%,
+  15% {
+    clip-path: inset(0 100% 0 0);
+  }
+  70%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes wipe-edge {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  70%,
+  100% {
+    transform: translateX(262px);
+  }
+}
+.scene-sort {
+  transform: translate(var(--tx), var(--ty));
+  animation: sort 3.6s cubic-bezier(0.7, 0, 0.2, 1) infinite alternate;
+}
+@keyframes sort {
+  0%,
+  18% {
+    transform: translate(var(--fx), var(--fy)) rotate(var(--fr, 0deg));
+  }
+  62%,
+  100% {
+    transform: translate(var(--tx), var(--ty));
+  }
+}
+.scene-draw {
+  stroke-dasharray: 1;
+  animation: draw 3.6s ease-in-out infinite alternate;
+}
+@keyframes draw {
+  0%,
+  55% {
+    stroke-dashoffset: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.scene-late {
+  animation: late 3.6s infinite alternate;
+}
+@keyframes late {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  78%,
+  100% {
+    opacity: 1;
+  }
+}
+.scene-step {
+  animation: step 7s infinite both;
+  animation-delay: calc(var(--i) * 0.75s + 0.4s);
+}
+@keyframes step {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  6%,
+  58% {
+    opacity: 1;
+    transform: none;
+  }
+  63%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.scene-tick {
+  stroke-dasharray: 1;
+  animation: tick 7s infinite both;
+  animation-delay: calc(var(--i) * 0.75s + 0.9s);
+}
+@keyframes tick {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  5%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.scene-travel {
+  offset-rotate: 0deg;
+  animation: travel 3.6s linear infinite;
+}
+@keyframes travel {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+.scene-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise > span,
+  .scene *,
+  .flow-dash {
+    animation: none !important;
+  }
+  .scene-travel,
+  .flow-dash,
+  .scene-wipe-edge {
+    visibility: hidden;
+  }
+}
+
+/* Header over dark scenes */
+header.on-dark nav a,
+header.on-dark button {
+  color: #fff;
+}
+header.on-dark button {
+  border-color: rgb(255 255 255 / 30%);
+}
+header.on-dark img {
+  filter: brightness(0) invert(1);
+}
+header.on-dark a[target] {
+  background: #f7f6f2;
+  color: #0b0d10;
+}
+
+/* Pinned approach */
+@media (min-width: 1024px) and (min-height: 840px) and (prefers-reduced-motion: no-preference) {
+  .approach-pin {
+    height: 340vh;
+  }
+  .approach-inner {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100vh;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 5.5rem 1.5rem !important;
+  }
+  .approach-inner h2 {
+    max-width: none !important;
+    font-size: 2.75rem !important;
+  }
+  .approach-inner canvas {
+    height: 15.5rem !important;
+  }
+  .approach-inner > .grid {
+    margin-top: 2rem;
+  }
+  .approach-inner > .grid > .relative {
+    min-height: 25rem !important;
+    padding-block: 2rem !important;
+  }
+}
+
+/* A light under the lines of a grid, following the pointer */
+@media (hover: hover) {
+  .spot {
+    --mx: -300px;
+    --my: -300px;
+    background-image: radial-gradient(260px circle at var(--mx) var(--my), #4d86c9, transparent);
+  }
+}
