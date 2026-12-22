@@ -431,6 +431,13 @@ header.on-dark a[target] {
     justify-content: center;
     padding-block: 5.5rem 1.5rem !important;
   }
+  .approach-inner h2 {
+    max-width: none !important;
+    font-size: 2.75rem !important;
+  }
+  .approach-inner canvas {
+    height: 15.5rem !important;
+  }
   .approach-inner > .grid {
     margin-top: 2rem;
   }

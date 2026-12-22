@@ -8,7 +8,7 @@ import {
   useMotionValueEvent,
   useScroll,
 } from 'framer-motion';
-import { ArrowUpRight, Plus, Minus, Menu, X, ArrowRight, Mail, MapPin } from 'lucide-react';
+import { ArrowUpRight, Menu, X, ArrowRight, Mail, MapPin } from 'lucide-react';
 import { ApproachLine, KnotUnderline, ScrollKnot } from '../motion/Knot';
 import {
   DocumentsToPlatform,
@@ -17,6 +17,7 @@ import {
   PlanDrawing,
   VelocityMarquee,
 } from '../motion/Pieces';
+import { Blocks } from '../motion/Blocks';
 import { Flight } from '../motion/Flight';
 import { PaperToScreen } from '../motion/PaperToScreen';
 import { ServiceScene } from '../motion/ServiceScene';
@@ -350,7 +351,18 @@ export const MAZIX: React.FC = () => {
     document.querySelectorAll('[data-dark]').forEach(el => io.observe(el));
     return () => io.disconnect();
   }, []);
-  const [openService, setOpenService] = useState<string | null>('001');
+  const [activeService, setActiveService] = useState(0);
+  const serviceList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const items = [...(serviceList.current?.children ?? [])];
+    const phone = window.innerWidth < 1024;
+    const io = new IntersectionObserver(
+      es => es.forEach(e => e.isIntersecting && setActiveService(items.indexOf(e.target))),
+      { rootMargin: phone ? '-70% 0px -29% 0px' : '-50% 0px -49% 0px' }
+    );
+    items.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const [activeStep, setActiveStep] = useState(0);
   // The steps play through while on screen, until someone picks one.
   const [picked, setPicked] = useState(false);
@@ -592,70 +604,43 @@ export const MAZIX: React.FC = () => {
             One team across product, design, software, AI and data, pointed at whatever is blocking
             your growth. From first build to company-wide systems.
           </motion.p>
-          <div className="mt-12 border-t border-neutral-900/10">
-            {SERVICES.map(s => {
-              const open = openService === s.id;
-              return (
-                <div key={s.id} className="border-b border-neutral-900/10">
-                  <button
-                    onClick={() => setOpenService(open ? null : s.id)}
-                    className="group flex w-full items-center gap-4 py-6 text-left sm:gap-8 sm:py-7"
-                  >
-                    <span className="font-mono text-xs text-neutral-600 sm:text-sm">//{s.id}</span>
-                    <span className="flex-1 text-2xl font-medium tracking-[-0.01em] transition-colors group-hover:text-[#12355b] sm:text-4xl">
-                      {s.title}
-                    </span>
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-900/20 transition-colors group-hover:bg-[#0b0d10] group-hover:text-white">
-                      {open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                    </span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        initial={{
-                          height: 0,
-                          opacity: 0,
-                        }}
-                        animate={{
-                          height: 'auto',
-                          opacity: 1,
-                        }}
-                        exit={{
-                          height: 0,
-                          opacity: 0,
-                        }}
-                        transition={{
-                          duration: 0.35,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="overflow-hidden"
+          <div className="mt-10 lg:mt-4 lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-10">
+            <div className="sticky top-[4.25rem] z-10 -mx-5 bg-[#f7f6f2] sm:-mx-8 lg:top-0 lg:order-2 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent">
+              <Blocks
+                kind="services"
+                index={activeService}
+                className="h-[40svh] cursor-grab active:cursor-grabbing lg:h-[78vh]"
+                fallback={<ServiceScene id={SERVICES[activeService].id} />}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-full h-8 bg-gradient-to-b from-[#f7f6f2] to-transparent lg:hidden"
+              />
+            </div>
+            <div ref={serviceList} className="lg:py-[18vh]">
+              {SERVICES.map((s, i) => (
+                <article
+                  key={s.id}
+                  className={`flex min-h-[52svh] flex-col justify-center py-10 transition-opacity duration-500 lg:min-h-[64vh] ${activeService === i ? 'opacity-100' : 'opacity-45'}`}
+                >
+                  <span className="font-mono text-sm text-[#12355b]">//{s.id}</span>
+                  <h3 className="mt-3 text-3xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-5xl">
+                    {s.title}
+                  </h3>
+                  <p className="mt-5 max-w-xl text-base text-neutral-700 sm:text-lg">{s.blurb}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {s.tags.map(t => (
+                      <span
+                        key={t}
+                        className="rounded-full bg-neutral-950/5 px-3 py-1.5 font-mono text-xs text-neutral-600"
                       >
-                        <div className="grid items-center gap-8 pb-10 md:grid-cols-2 md:gap-12 sm:pl-16">
-                          <div>
-                            <p className="max-w-xl text-base text-neutral-600 sm:text-lg">
-                              {s.blurb}
-                            </p>
-                            <div className="mt-6 flex flex-wrap gap-2">
-                              {s.tags.map(t => (
-                                <span
-                                  key={t}
-                                  className="rounded-full bg-neutral-950/5 px-3 py-1.5 font-mono text-xs text-neutral-600"
-                                >
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="rounded-2xl border border-neutral-900/10 bg-white/60 p-6 md:justify-self-end md:w-full">
-                            <ServiceScene id={s.id} />
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -760,8 +745,14 @@ export const MAZIX: React.FC = () => {
                 ))}
               </div>
               {/* detail */}
-              <div className="relative flex min-h-[430px] flex-col justify-between gap-10 sm:min-h-[480px] rounded-2xl border border-white/10 bg-white/[0.03] p-8 sm:p-12">
-                <ApproachLine step={activeStep} />
+              <div className="order-first lg:order-none relative flex min-h-[430px] flex-col justify-between gap-10 sm:min-h-[480px] rounded-2xl border border-white/10 bg-white/[0.03] p-8 sm:p-12">
+                <Blocks
+                  kind="approach"
+                  index={activeStep}
+                  dark
+                  className="h-56 cursor-grab active:cursor-grabbing sm:h-72"
+                  fallback={<ApproachLine step={activeStep} />}
+                />
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={activeStep}
@@ -919,36 +910,53 @@ export const MAZIX: React.FC = () => {
         {/* ---------- CTA / CONTACT ---------- */}
         <section id="contact" className="mx-auto max-w-7xl px-5 pb-24 sm:px-8">
           <div className="rounded-[2rem] bg-[#0b0d10] px-7 py-16 text-white sm:px-16 sm:py-24">
-            <ScrollKnot />
-            <p className="font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-400">
-              Let’s unblock your growth
-            </p>
-            <h2 className="mt-6 max-w-4xl text-3xl font-medium leading-[1.18] tracking-[-0.02em] sm:leading-[1.05] sm:text-6xl">
-              Something is slowing you down. Let’s find it, and build the fix.
-            </h2>
-            <p className="mt-6 max-w-2xl text-lg text-neutral-400">
-              Tell us where things are stuck. In 30 minutes we’ll pinpoint the bottleneck and tell
-              you honestly whether AI, software, or neither is the fix.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+              <div className="lg:order-1">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-400">
+                  Let’s unblock your growth
+                </p>
+                <h2 className="mt-6 max-w-4xl text-3xl font-medium leading-[1.18] tracking-[-0.02em] sm:leading-[1.05] sm:text-6xl">
+                  Something is slowing you down. Let’s find it, and build the fix.
+                </h2>
+                <p className="mt-6 max-w-2xl text-lg text-neutral-400">
+                  Tell us where things are stuck. In 30 minutes we’ll pinpoint the bottleneck and
+                  tell you honestly whether AI, software, or neither is the fix.
+                </p>
+                <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <a
+                    href={CAL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 rounded-full bg-[#f7f6f2] px-7 py-3.5 text-sm font-semibold text-[#0b0d10] transition-transform hover:-translate-y-0.5"
+                  >
+                    Book a call
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                  <a
+                    href="mailto:contact@mazix.io"
+                    className="inline-flex items-center gap-2 text-sm text-neutral-300 transition-colors hover:text-white"
+                  >
+                    <Mail className="h-4 w-4 text-[#7fa3d1]" /> contact@mazix.io
+                  </a>
+                </div>
+                <div className="mt-8 inline-flex items-center gap-2 text-sm text-neutral-400">
+                  <MapPin className="h-4 w-4 text-[#7fa3d1]" /> 41 Rue de Douai, 75009 Paris, France
+                </div>
+              </div>
               <a
                 href={CAL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#f7f6f2] px-7 py-3.5 text-sm font-semibold text-[#0b0d10] transition-transform hover:-translate-y-0.5"
+                aria-label="Open the booking calendar"
+                className="block lg:order-2"
               >
-                Book a call
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <Blocks
+                  kind="calendar"
+                  dark
+                  className="h-[20rem] cursor-pointer sm:h-[30rem]"
+                  fallback={<ScrollKnot />}
+                />
               </a>
-              <a
-                href="mailto:contact@mazix.io"
-                className="inline-flex items-center gap-2 text-sm text-neutral-300 transition-colors hover:text-white"
-              >
-                <Mail className="h-4 w-4 text-[#7fa3d1]" /> contact@mazix.io
-              </a>
-            </div>
-            <div className="mt-8 inline-flex items-center gap-2 text-sm text-neutral-400">
-              <MapPin className="h-4 w-4 text-[#7fa3d1]" /> 41 Rue de Douai, 75009 Paris, France
             </div>
           </div>
         </section>
