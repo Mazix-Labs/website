@@ -10,15 +10,10 @@ import {
 } from 'framer-motion';
 import { ArrowUpRight, Menu, X, ArrowRight, Mail, MapPin } from 'lucide-react';
 import { ApproachLine, KnotUnderline, ScrollKnot } from '../motion/Knot';
-import {
-  DocumentsToPlatform,
-  Odometer,
-  PixelPortrait,
-  PlanDrawing,
-  VelocityMarquee,
-} from '../motion/Pieces';
+import { DocumentsToPlatform, Odometer, PlanDrawing, VelocityMarquee } from '../motion/Pieces';
 import { Blocks } from '../motion/Blocks';
 import { Flight } from '../motion/Flight';
+import { Team } from '../motion/Team';
 import { PaperToScreen } from '../motion/PaperToScreen';
 import { ServiceScene } from '../motion/ServiceScene';
 const BASE = import.meta.env.BASE_URL;
@@ -60,6 +55,7 @@ const NAV = [
     label: 'About',
     href: '#about',
   },
+  { label: 'Team', href: '#team' },
   {
     label: 'Contact',
     href: '#contact',
@@ -874,26 +870,14 @@ export const MAZIX: React.FC = () => {
           </div>
 
           {/* team — one line, smaller pixelated portraits */}
-          <div className="mt-16 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-600">
+          <div
+            id="team"
+            className="mt-20 scroll-mt-24 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-600"
+          >
             <span className="text-[#12355b]">◇</span>
             <span>The MAZIX team</span>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
-            {TEAM.map(m => (
-              <div key={m.name} className="group">
-                <PixelPortrait src={m.img} alt={m.name} />
-                <h3 className="mt-3 flex items-center gap-1.5 text-base font-medium tracking-[-0.01em]">
-                  {m.name}
-                  {m.credential && (
-                    <span className="rounded bg-[#12355b]/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#12355b]">
-                      {m.credential}
-                    </span>
-                  )}
-                </h3>
-                <p className="mt-0.5 text-[13px] leading-snug text-neutral-600">{m.role}</p>
-              </div>
-            ))}
-          </div>
+          <Team people={TEAM} />
 
           {/* team experience — moving colour logos */}
           <div className="mt-16 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-600">

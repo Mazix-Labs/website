@@ -18,13 +18,18 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { rnd, SHAPES, type Kind, type Spot } from './shapes';
+import { FACES, readFace, rnd, SHAPES, type Kind, type Spot } from './shapes';
 
 const LIGHT = ['#12355b', '#7fa3d1', '#cbd9ea', '#ffffff', '#0b0d10', '#f4dc6e'];
 const DARK = ['#2c5f96', '#7fa3d1', '#3d5470', '#f4f8fd', '#9fb4cc', '#f4dc6e'];
 
 /* One set of blocks that keeps its pieces and changes what it is. */
-export function createBlocks(canvas: HTMLCanvasElement, kind: Kind, dark: boolean) {
+export function createBlocks(
+  canvas: HTMLCanvasElement,
+  kind: Kind,
+  dark: boolean,
+  images: string[] = []
+) {
   const { count, shapes, tilt, reach } = SHAPES[kind];
   const renderer = new WebGLRenderer({
     canvas,
@@ -54,7 +59,7 @@ export function createBlocks(canvas: HTMLCanvasElement, kind: Kind, dark: boolea
 
   const world = new Group();
   scene.add(world);
-  const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.09);
+  const geo = new RoundedBoxGeometry(1, 1, 1, kind === 'team' ? 1 : 2, 0.09);
   const mat = new MeshStandardMaterial({ roughness: 0.42, metalness: 0.06 });
   const mesh = new InstancedMesh(geo, mat, count);
   mesh.castShadow = mesh.receiveShadow = !dark;
@@ -89,6 +94,23 @@ export function createBlocks(canvas: HTMLCanvasElement, kind: Kind, dark: boolea
   let ry = tilt[0][1];
   let ratio = Math.min(window.devicePixelRatio || 1, 1.75);
   let slow = 0;
+
+  images.forEach((src, k) => {
+    const img = new Image();
+    img.onload = () => {
+      FACES[k] = readFace(img);
+      if (k === shape) age = 0;
+    };
+    img.src = src;
+  });
+  // Photo tones run from ink through navy and steel to white.
+  const ramp = ['#0b1626', '#12355b', '#5d86b8', '#c4d6ea', '#ffffff'].map(h => new Color(h));
+  const tint = new Color();
+  const toned = (v: number) => {
+    const x = Math.max(0, Math.min(3.999, Math.pow(v, 0.95) * 4.3));
+    const n = Math.floor(x);
+    return tint.copy(ramp[n]).lerp(ramp[n + 1], x - n);
+  };
 
   // Start as a loose cloud.
   for (let i = 0; i < count; i++) {
@@ -180,7 +202,9 @@ export function createBlocks(canvas: HTMLCanvasElement, kind: Kind, dark: boolea
       }
 
       // Blocks leave one shape in a burst, then settle and follow the next.
-      const burst = jump ? 0 : Math.sin(Math.min(1, age / 1.25) * Math.PI) * 1.15;
+      const burst = jump
+        ? 0
+        : Math.sin(Math.min(1, age / 1.25) * Math.PI) * (kind === 'team' ? 1.7 : 1.15);
       const follow = age < 1.7 ? 2.2 + age * 3.2 : 11;
       for (let i = 0; i < count; i++) {
         shapes[shape](i, time, spot, pick);
@@ -194,7 +218,7 @@ export function createBlocks(canvas: HTMLCanvasElement, kind: Kind, dark: boolea
             dy = ty - py,
             dz = tz - pz;
           const d2 = dx * dx + dy * dy + dz * dz * 0.25;
-          if (d2 < 3.2) {
+          if (d2 < 3.2 && kind !== 'team') {
             const f = (1 - d2 / 3.2) ** 2 * 0.9;
             const len = Math.sqrt(d2) + 0.2;
             tx += (dx / len) * f;
@@ -213,7 +237,7 @@ export function createBlocks(canvas: HTMLCanvasElement, kind: Kind, dark: boolea
         now[o + 3] += (spot.sx - now[o + 3]) * k;
         now[o + 4] += (spot.sy - now[o + 4]) * k;
         now[o + 5] += (spot.sz - now[o + 5]) * k;
-        const c = palette[spot.c];
+        const c = spot.c < 0 ? toned(FACES[shape].tone[i]) : palette[spot.c];
         now[o + 6] += (c.r - now[o + 6]) * k;
         now[o + 7] += (c.g - now[o + 7]) * k;
         now[o + 8] += (c.b - now[o + 8]) * k;

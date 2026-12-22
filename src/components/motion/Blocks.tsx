@@ -10,18 +10,21 @@ export function Blocks({
   kind,
   index = 0,
   dark = false,
+  images,
   fallback,
   className = '',
 }: {
   kind: Kind;
   index?: number;
   dark?: boolean;
+  images?: string[];
   fallback: ReactNode;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Scene | null>(null);
   const want = useRef(index);
+  const pics = useRef(images);
   const still = useReducedMotion();
   const [failed, setFailed] = useState(false);
 
@@ -58,7 +61,7 @@ export function Blocks({
         import('./blocksScene')
           .then(({ createBlocks }) => {
             if (stop) return;
-            scene.current = createBlocks(c, kind, dark);
+            scene.current = createBlocks(c, kind, dark, pics.current);
             scene.current.set(want.current);
             run();
           })

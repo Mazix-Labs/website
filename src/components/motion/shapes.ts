@@ -12,7 +12,7 @@ export type Spot = {
   c: number;
 };
 export type Shape = (i: number, t: number, o: Spot, pick: number) => void;
-export type Kind = 'services' | 'approach' | 'calendar';
+export type Kind = 'services' | 'approach' | 'calendar' | 'team';
 
 // Palette slots, coloured per theme in blocksScene.ts.
 export const NAVY = 0,
@@ -384,6 +384,64 @@ const calendar: Shape = (i, t, o, pick) => {
   );
 };
 
+/* Team: portraits in relief. blocksScene fills FACES from the photos. */
+export const FACE_W = 56;
+export const FACE_H = 70;
+export type Face = { on: Uint8Array; tone: Float32Array; depth: Float32Array };
+export const FACES: Face[] = [];
+const portrait =
+  (k: number): Shape =>
+  (i, t, o) => {
+    const f = FACES[k];
+    const c = i % FACE_W;
+    const r = Math.floor(i / FACE_W);
+    const x = (c - (FACE_W - 1) / 2) * 0.134;
+    const y = ((FACE_H - 1) / 2 - r) * 0.134;
+    if (!f || !f.on[i]) return hide(o, x, y, -0.6);
+    const z = f.depth[i] + Math.sin(c * 0.17 + r * 0.1 - t * 1.6) * 0.035;
+    put(o, x, y, z, 0.128, -1, 0.128, 0.6);
+  };
+
+/** Reads a photo into blocks: the cut-out gives the outline, and the outline gives depth. */
+export function readFace(img: CanvasImageSource): Face {
+  const n = FACE_W * FACE_H;
+  const c = document.createElement('canvas');
+  c.width = FACE_W;
+  c.height = FACE_H;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, FACE_W, FACE_H);
+  const px = g.getImageData(0, 0, FACE_W, FACE_H).data;
+  const tone = new Float32Array(n);
+  for (let i = 0; i < n; i++)
+    tone[i] = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) / 255;
+  const on = new Uint8Array(n);
+  for (let i = 0; i < n; i++) on[i] = px[i * 4 + 3] > 120 ? 1 : 0;
+  const near = (i: number) => {
+    const x = i % FACE_W;
+    return [x > 0 ? i - 1 : -1, x < FACE_W - 1 ? i + 1 : -1, i - FACE_W, i + FACE_W].filter(
+      j => j >= 0 && j < n
+    );
+  };
+  // Depth grows with the distance to the outline, so the bust is rounded.
+  const dist = new Float32Array(n).fill(99);
+  let ring: number[] = [];
+  for (let i = 0; i < n; i++) if (!on[i]) ring.push(i);
+  ring.forEach(i => (dist[i] = 0));
+  for (let d = 1; ring.length; d++) {
+    const next: number[] = [];
+    for (const i of ring)
+      for (const j of near(i))
+        if (dist[j] === 99) {
+          dist[j] = d;
+          next.push(j);
+        }
+    ring = next;
+  }
+  const depth = dist.map((d, i) => Math.sqrt(Math.min(d, 18)) * 0.37 + tone[i] * 0.3 - 0.9);
+  return { on, tone, depth };
+}
+
 export const SHAPES: Record<
   Kind,
   { count: number; shapes: Shape[]; tilt: [number, number][]; reach: [number, number] }
@@ -411,6 +469,18 @@ export const SHAPES: Record<
       [0.16, -0.25],
     ],
     reach: [12.8, 7.6],
+  },
+  team: {
+    count: FACE_W * FACE_H,
+    shapes: [0, 1, 2, 3, 4].map(portrait),
+    tilt: [
+      [0.04, -0.38],
+      [0.04, 0.38],
+      [0.04, -0.34],
+      [0.04, 0.36],
+      [0.04, -0.36],
+    ],
+    reach: [8.4, 9.9],
   },
   calendar: { count: 320, shapes: [calendar], tilt: [[-0.38, -0.42]], reach: [11.4, 10.4] },
 };
