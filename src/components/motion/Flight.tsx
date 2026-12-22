@@ -3,10 +3,10 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { Builder } from './Builder';
 
 const LINES = [
-  { at: [-1, 0, 0.13, 0.18], text: 'Every company starts as a storm of paperwork.' },
+  { at: [-1, 0, 0.13, 0.18], text: 'Your company is a storm of ideas, messages, files and tools.' },
   { at: [0.21, 0.26, 0.36, 0.4], text: 'We give every piece a place.' },
-  { at: [0.42, 0.47, 0.56, 0.6], text: 'Then we build it.' },
-  { at: [0.63, 0.67, 0.78, 0.82], text: 'And it runs.' },
+  { at: [0.42, 0.47, 0.56, 0.6], text: 'Then we build your next level.' },
+  { at: [0.63, 0.67, 0.78, 0.82], text: 'Ready for the AI era.' },
 ];
 
 function Line({ p, at, text }: { p: MotionValue<number>; at: number[]; text: string }) {
@@ -22,7 +22,7 @@ function Line({ p, at, text }: { p: MotionValue<number>; at: number[]; text: str
   );
 }
 
-/* Scroll-driven film: a storm of paper becomes a city that spells MAZIX. */
+/* Scroll-driven film: a storm of messages, sheets, charts, code and paper becomes a city that spells MAZIX. */
 export function Flight({ book }: { book: string }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -102,7 +102,7 @@ export function Flight({ book }: { book: string }) {
     <section
       ref={section}
       data-dark
-      aria-label="From paperwork to a running system"
+      aria-label="From scattered work to one running system"
       className={still ? 'relative h-screen' : 'relative h-[620vh]'}
     >
       <motion.div
