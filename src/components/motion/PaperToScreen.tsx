@@ -17,12 +17,12 @@ export function PaperToScreen() {
     const run = (t: number) => {
       if (touched.current) return;
       if (!start) start = t;
-      const p = Math.min((t - start) / 1900, 1);
+      const p = Math.min((t - start) / 1100, 1);
       const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
       setSplit(96 - e * 44);
       if (p < 1) raf = requestAnimationFrame(run);
     };
-    const wait = setTimeout(() => (raf = requestAnimationFrame(run)), 350);
+    const wait = setTimeout(() => (raf = requestAnimationFrame(run)), 150);
     return () => {
       clearTimeout(wait);
       cancelAnimationFrame(raf);
