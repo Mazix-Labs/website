@@ -8,7 +8,7 @@ import App from './App.tsx';
 const root = document.getElementById('root')!;
 const app = (
   <StrictMode>
-    <App />
+    <App path={window.location.pathname} />
   </StrictMode>
 );
 // The build writes the page into index.html, so the browser only attaches to it.

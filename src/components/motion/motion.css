@@ -403,6 +403,9 @@
 
 /* Header over dark scenes */
 header.on-dark nav a,
+header.on-dark a[href='/fr/'] {
+  color: rgb(255 255 255 / 75%);
+}
 header.on-dark button {
   color: #fff;
 }
