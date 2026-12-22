@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useInView, useReducedMotion, AnimatePresence, MotionConfig } from 'framer-motion';
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  AnimatePresence,
+  MotionConfig,
+  useMotionValueEvent,
+  useScroll,
+} from 'framer-motion';
 import { ArrowUpRight, Plus, Minus, Menu, X, ArrowRight, Mail, MapPin } from 'lucide-react';
 import { ApproachLine, KnotUnderline, ScrollKnot } from '../motion/Knot';
 import {
@@ -9,7 +17,7 @@ import {
   PlanDrawing,
   VelocityMarquee,
 } from '../motion/Pieces';
-import { Builder } from '../motion/Builder';
+import { Flight } from '../motion/Flight';
 import { PaperToScreen } from '../motion/PaperToScreen';
 import { ServiceScene } from '../motion/ServiceScene';
 const BASE = import.meta.env.BASE_URL;
@@ -317,6 +325,31 @@ function SectionTag({
 }
 export const MAZIX: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const move = (e: PointerEvent) =>
+      document.querySelectorAll<HTMLElement>('.spot').forEach(el => {
+        const b = el.getBoundingClientRect();
+        if (b.bottom < -300 || b.top > window.innerHeight + 300) return;
+        el.style.setProperty('--mx', `${e.clientX - b.left}px`);
+        el.style.setProperty('--my', `${e.clientY - b.top}px`);
+      });
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
+  // The bar turns dark while a dark scene is behind it.
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const over = new Set<Element>();
+    const io = new IntersectionObserver(
+      es => {
+        es.forEach(e => (e.isIntersecting ? over.add(e.target) : over.delete(e.target)));
+        setDark(over.size > 0);
+      },
+      { rootMargin: '-34px 0px -90% 0px' }
+    );
+    document.querySelectorAll('[data-dark]').forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const [openService, setOpenService] = useState<string | null>('001');
   const [activeStep, setActiveStep] = useState(0);
   // The steps play through while on screen, until someone picks one.
@@ -324,15 +357,44 @@ export const MAZIX: React.FC = () => {
   const approachRef = useRef<HTMLDivElement>(null);
   const approachSeen = useInView(approachRef, { amount: 0.4 });
   const still = useReducedMotion();
-  const pickStep = (i: number) => {
+  // On large screens the section is pinned and scrolling walks through the steps.
+  const approachSection = useRef<HTMLElement>(null);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(
+      '(min-width: 1024px) and (min-height: 840px) and (prefers-reduced-motion: no-preference)'
+    );
+    const set = () => setPinned(mq.matches);
+    set();
+    mq.addEventListener('change', set);
+    return () => mq.removeEventListener('change', set);
+  }, []);
+  const { scrollYProgress: approachProgress } = useScroll({
+    target: approachSection,
+    offset: ['start start', 'end end'],
+  });
+  useMotionValueEvent(approachProgress, 'change', v => {
+    if (pinned) setActiveStep(Math.min(APPROACH.length - 1, Math.floor(v * APPROACH.length)));
+  });
+  const pickStep = (i: number, press = false) => {
+    if (pinned) {
+      const el = approachSection.current;
+      if (el && press)
+        window.scrollTo({
+          top:
+            el.offsetTop + ((i + 0.5) / APPROACH.length) * (el.offsetHeight - window.innerHeight),
+          behavior: 'smooth',
+        });
+      return;
+    }
     setPicked(true);
     setActiveStep(i);
   };
   useEffect(() => {
-    if (picked || !approachSeen || still || activeStep === APPROACH.length - 1) return;
+    if (pinned || picked || !approachSeen || still || activeStep === APPROACH.length - 1) return;
     const t = setTimeout(() => setActiveStep(s => s + 1), activeStep === 0 ? 2200 : 2800);
     return () => clearTimeout(t);
-  }, [picked, approachSeen, still, activeStep]);
+  }, [pinned, picked, approachSeen, still, activeStep]);
   const fade = {
     initial: {
       y: 16,
@@ -353,7 +415,9 @@ export const MAZIX: React.FC = () => {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen w-full bg-[#f7f6f2] font-sans text-[#0b0d10] antialiased selection:bg-[#12355b] selection:text-white">
         {/* ---------- NAV ---------- */}
-        <header className="sticky top-0 z-50 border-b border-neutral-900/10 bg-[#f7f6f2]/80 backdrop-blur-md">
+        <header
+          className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${dark && !menuOpen ? 'on-dark border-white/10 bg-[#0b0d10]/55' : 'border-neutral-900/10 bg-[#f7f6f2]/80'}`}
+        >
           <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
             <Logo />
             <nav className="hidden items-center gap-8 md:flex">
@@ -500,9 +564,7 @@ export const MAZIX: React.FC = () => {
           </motion.p>
         </section>
 
-        <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
-          <Builder />
-        </div>
+        <Flight book={CAL} />
 
         <VelocityMarquee items={KEYWORDS} />
 
@@ -610,7 +672,7 @@ export const MAZIX: React.FC = () => {
             {USE_CASE.sector}
           </p>
           <DocumentsToPlatform />
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 md:grid-cols-3">
+          <div className="mt-12 grid gap-px spot overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 md:grid-cols-3">
             {[
               {
                 n: '01',
@@ -651,10 +713,12 @@ export const MAZIX: React.FC = () => {
 
         {/* ---------- APPROACH ---------- */}
         <section
+          ref={approachSection}
+          data-dark
           id="approach"
-          className="border-y border-neutral-900/10 bg-[#0b0d10] text-neutral-100"
+          className="approach-pin border-y border-neutral-900/10 bg-[#0b0d10] text-neutral-100"
         >
-          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <div className="approach-inner mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
             <div className="mb-8 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-400">
               <span className="text-[#7fa3d1]">/03</span>
               <span>How we work</span>
@@ -679,7 +743,7 @@ export const MAZIX: React.FC = () => {
                     aria-pressed={activeStep === i}
                     onMouseEnter={() => pickStep(i)}
                     onFocus={() => pickStep(i)}
-                    onClick={() => pickStep(i)}
+                    onClick={() => pickStep(i, true)}
                     className={`flex items-center gap-5 border-t border-white/10 py-5 text-left transition-colors ${activeStep === i ? 'text-white' : 'text-neutral-500 hover:text-neutral-300'}`}
                   >
                     <span className="font-mono text-sm">{a.step}</span>
@@ -739,7 +803,7 @@ export const MAZIX: React.FC = () => {
           >
             Diagnose first. Then build it properly.
           </motion.h2>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 md:grid-cols-2">
+          <div className="mt-12 grid gap-px spot overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 md:grid-cols-2">
             {ENGAGEMENTS.map(e => (
               <div key={e.title} className="flex flex-col gap-8 bg-[#f7f6f2] p-8">
                 <div className="flex items-baseline justify-between">
@@ -806,7 +870,7 @@ export const MAZIX: React.FC = () => {
           </motion.p>
 
           {/* pillars */}
-          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-px spot overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 sm:grid-cols-2 lg:grid-cols-4">
             {PILLARS.map(p => (
               <div key={p.title} className="flex flex-col gap-6 bg-[#f7f6f2] p-7">
                 <span className="font-mono text-sm text-[#12355b]">{p.n}</span>

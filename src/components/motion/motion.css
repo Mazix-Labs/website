@@ -400,3 +400,51 @@
     visibility: hidden;
   }
 }
+
+/* Header over dark scenes */
+header.on-dark nav a,
+header.on-dark button {
+  color: #fff;
+}
+header.on-dark button {
+  border-color: rgb(255 255 255 / 30%);
+}
+header.on-dark img {
+  filter: brightness(0) invert(1);
+}
+header.on-dark a[target] {
+  background: #f7f6f2;
+  color: #0b0d10;
+}
+
+/* Pinned approach */
+@media (min-width: 1024px) and (min-height: 840px) and (prefers-reduced-motion: no-preference) {
+  .approach-pin {
+    height: 340vh;
+  }
+  .approach-inner {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100vh;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 5.5rem 1.5rem !important;
+  }
+  .approach-inner > .grid {
+    margin-top: 2rem;
+  }
+  .approach-inner > .grid > .relative {
+    min-height: 25rem !important;
+    padding-block: 2rem !important;
+  }
+}
+
+/* A light under the lines of a grid, following the pointer */
+@media (hover: hover) {
+  .spot {
+    --mx: -300px;
+    --my: -300px;
+    background-image: radial-gradient(260px circle at var(--mx) var(--my), #4d86c9, transparent);
+  }
+}
