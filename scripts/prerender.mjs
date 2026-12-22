@@ -9,6 +9,10 @@ const slot = '<div id="root"></div>';
 if (!html.includes(slot)) throw new Error('No empty #root in dist/index.html');
 writeFileSync(
   file,
-  html.replace(slot, () => `<div id="root">${render()}</div>`)
+  // email_off stops Cloudflare rewriting the address, which breaks hydration.
+  html.replace(
+    slot,
+    () => `<!--email_off--><div id="root">${render()}</div><!--/email_off-->`
+  )
 );
 rmSync('dist-ssr', { recursive: true });

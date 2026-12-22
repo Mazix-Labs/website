@@ -12,5 +12,7 @@ const app = (
   </StrictMode>
 );
 // The build writes the page into index.html, so the browser only attaches to it.
-if (root.firstElementChild) hydrateRoot(root, app);
+// With reduced motion the markup differs from the built one, so draw it afresh.
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (root.firstElementChild && !still) hydrateRoot(root, app);
 else createRoot(root).render(app);
