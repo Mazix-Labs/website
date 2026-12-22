@@ -103,7 +103,7 @@ export function Flight({ book }: { book: string }) {
       ref={section}
       data-dark
       aria-label="From scattered work to one running system"
-      className={still ? 'relative h-screen' : 'relative h-[620vh]'}
+      className={still ? 'relative h-screen' : 'relative h-[340vh]'}
     >
       <motion.div
         style={still ? undefined : { clipPath }}

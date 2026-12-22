@@ -292,6 +292,7 @@ function PartnerLogos() {
               src={p.img}
               alt={p.name}
               decoding="async"
+              loading="lazy"
               className={`${p.h} w-auto max-w-none object-contain opacity-55 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0`}
             />
           </div>
@@ -400,7 +401,7 @@ export const MAZIX: React.FC = () => {
   };
   useEffect(() => {
     if (pinned || picked || !approachSeen || still || activeStep === APPROACH.length - 1) return;
-    const t = setTimeout(() => setActiveStep(s => s + 1), activeStep === 0 ? 2200 : 2800);
+    const t = setTimeout(() => setActiveStep(s => s + 1), activeStep === 0 ? 1400 : 1900);
     return () => clearTimeout(t);
   }, [pinned, picked, approachSeen, still, activeStep]);
   const fade = {
@@ -415,7 +416,7 @@ export const MAZIX: React.FC = () => {
       margin: '-80px',
     },
     transition: {
-      duration: 0.6,
+      duration: 0.35,
       ease: [0.22, 1, 0.36, 1] as const,
     },
   };
@@ -424,7 +425,7 @@ export const MAZIX: React.FC = () => {
       <div className="min-h-screen w-full bg-[#f7f6f2] font-sans text-[#0b0d10] antialiased selection:bg-[#12355b] selection:text-white">
         {/* ---------- NAV ---------- */}
         <header
-          className={`sticky top-0 z-50 border-b backdrop-blur-md transition-colors duration-300 ${dark && !menuOpen ? 'on-dark border-white/10 bg-[#0b0d10]/55' : 'border-neutral-900/10 bg-[#f7f6f2]/80'}`}
+          className={`sticky top-0 z-50 border-b md:backdrop-blur-md transition-colors duration-300 ${dark && !menuOpen ? 'on-dark border-white/10 bg-[#0b0d10]/90 md:bg-[#0b0d10]/55' : 'border-neutral-900/10 bg-[#f7f6f2]/95 md:bg-[#f7f6f2]/80'}`}
         >
           <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
             <Logo />
@@ -531,9 +532,9 @@ export const MAZIX: React.FC = () => {
             }}
             className="mt-7 max-w-2xl text-lg text-neutral-600 sm:text-xl"
           >
-            MAZIX is a Paris-based AI engineering studio for companies ready for their next level. We
-            find what’s slowing you down, then design and build the software, agents and automation
-            that take you into the AI era.
+            MAZIX is a Paris-based AI engineering studio for companies ready for their next level.
+            We find what’s slowing you down, then design and build the software, agents and
+            automation that take you into the AI era.
           </motion.p>
           <motion.div
             {...fade}
@@ -613,11 +614,11 @@ export const MAZIX: React.FC = () => {
                 className="pointer-events-none absolute inset-x-0 top-full h-8 bg-gradient-to-b from-[#f7f6f2] to-transparent lg:hidden"
               />
             </div>
-            <div ref={serviceList} className="lg:py-[18vh]">
+            <div ref={serviceList} className="lg:py-[12vh]">
               {SERVICES.map((s, i) => (
                 <article
                   key={s.id}
-                  className={`flex min-h-[52svh] flex-col justify-center py-10 transition-opacity duration-500 lg:min-h-[64vh] ${activeService === i ? 'opacity-100' : 'opacity-45'}`}
+                  className={`flex min-h-[38svh] flex-col justify-center py-10 transition-opacity duration-200 lg:min-h-[46vh] ${activeService === i ? 'opacity-100' : 'opacity-45'}`}
                 >
                   <span className="font-mono text-sm text-[#12355b]">//{s.id}</span>
                   <h3 className="mt-3 text-3xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-5xl">

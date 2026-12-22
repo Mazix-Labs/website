@@ -81,7 +81,7 @@ export function Odometer({ value, suffix }: { value: number; suffix: string }) {
                     ? ['0em', `${-1.15 * (10 + Number(c))}em`]
                     : `${-1.15 * (10 + Number(c))}em`,
               }}
-              transition={{ duration: seen ? 1.5 + i * 0.35 : 0, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: seen ? 0.8 + i * 0.15 : 0, ease: [0.16, 1, 0.3, 1] }}
             >
               {Array.from({ length: 20 }, (_, n) => (
                 <span key={n} className="block tabular-nums">
@@ -120,7 +120,7 @@ export function PixelPortrait({ src, alt }: { src: string; alt: string }) {
       c.height = Math.round(steps[i] * 1.25);
       c.getContext('2d')?.drawImage(im, 0, 0, c.width, c.height);
       c.style.visibility = 'visible';
-      timer.current = window.setTimeout(() => next(i + 1), 130);
+      timer.current = window.setTimeout(() => next(i + 1), 70);
     };
     if (im.complete && im.naturalWidth) next(0);
     else im.addEventListener('load', () => next(0), { once: true });
@@ -197,7 +197,7 @@ export function DocumentsToPlatform() {
   const ref = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.65'] });
-  const spring = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
+  const spring = useSpring(scrollYProgress, { stiffness: 240, damping: 36 });
   const done = useMotionValue(1);
   const p = still ? done : spring;
   const frame = useTransform(p, [0.55, 0.95], [0, 1]);
@@ -245,8 +245,8 @@ export function PlanDrawing({ built }: { built: boolean }) {
     if (seen) setOn(true);
   }, [seen]);
   const t = (delay: number, duration = 0.7) => ({
-    duration: still ? 0 : duration,
-    delay: still ? 0 : delay,
+    duration: still ? 0 : duration * 0.6,
+    delay: still ? 0 : delay * 0.5,
   });
   return (
     <svg

@@ -241,8 +241,8 @@
 }
 .rise > span {
   display: inline-block;
-  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 30ms);
 }
 @keyframes rise {
   from {
@@ -262,10 +262,10 @@
 
 /* Service drawings */
 .scene-wipe {
-  animation: wipe 6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  animation: wipe 4s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
 }
 .scene-wipe-edge {
-  animation: wipe-edge 6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  animation: wipe-edge 4s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
 }
 @keyframes wipe {
   0%,
@@ -289,7 +289,7 @@
 }
 .scene-sort {
   transform: translate(var(--tx), var(--ty));
-  animation: sort 3.6s cubic-bezier(0.7, 0, 0.2, 1) infinite alternate;
+  animation: sort 2.4s cubic-bezier(0.7, 0, 0.2, 1) infinite alternate;
 }
 @keyframes sort {
   0%,
@@ -303,7 +303,7 @@
 }
 .scene-draw {
   stroke-dasharray: 1;
-  animation: draw 3.6s ease-in-out infinite alternate;
+  animation: draw 2.4s ease-in-out infinite alternate;
 }
 @keyframes draw {
   0%,
@@ -316,7 +316,7 @@
   }
 }
 .scene-late {
-  animation: late 3.6s infinite alternate;
+  animation: late 2.4s infinite alternate;
 }
 @keyframes late {
   0%,
@@ -329,8 +329,8 @@
   }
 }
 .scene-step {
-  animation: step 7s infinite both;
-  animation-delay: calc(var(--i) * 0.75s + 0.4s);
+  animation: step 4.6s infinite both;
+  animation-delay: calc(var(--i) * 0.5s + 0.25s);
 }
 @keyframes step {
   0% {
@@ -350,8 +350,8 @@
 }
 .scene-tick {
   stroke-dasharray: 1;
-  animation: tick 7s infinite both;
-  animation-delay: calc(var(--i) * 0.75s + 0.9s);
+  animation: tick 4.6s infinite both;
+  animation-delay: calc(var(--i) * 0.5s + 0.6s);
 }
 @keyframes tick {
   0% {
@@ -364,7 +364,7 @@
 }
 .scene-travel {
   offset-rotate: 0deg;
-  animation: travel 3.6s linear infinite;
+  animation: travel 2.4s linear infinite;
 }
 @keyframes travel {
   0% {
@@ -420,7 +420,7 @@ header.on-dark a[target] {
 /* Pinned approach */
 @media (min-width: 1024px) and (min-height: 840px) and (prefers-reduced-motion: no-preference) {
   .approach-pin {
-    height: 340vh;
+    height: 230vh;
   }
   .approach-inner {
     position: sticky;

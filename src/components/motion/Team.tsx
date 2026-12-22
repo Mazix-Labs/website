@@ -14,7 +14,7 @@ export function Team({ people }: { people: Person[] }) {
   const [picked, setPicked] = useState(false);
   useEffect(() => {
     if (!seen || picked || still) return;
-    const t = setTimeout(() => setAt(i => (i + 1) % people.length), 4200);
+    const t = setTimeout(() => setAt(i => (i + 1) % people.length), 3000);
     return () => clearTimeout(t);
   }, [seen, picked, still, at, people.length]);
   const pick = (i: number) => {
@@ -52,11 +52,11 @@ export function Team({ people }: { people: Person[] }) {
                 height="1000"
                 loading="lazy"
                 decoding="async"
-                className={`h-16 w-[3.2rem] shrink-0 rounded-md object-cover transition duration-500 sm:h-20 sm:w-16 ${i === at ? '' : 'opacity-60 grayscale'}`}
+                className={`h-16 w-[3.2rem] shrink-0 rounded-md object-cover transition duration-200 sm:h-20 sm:w-16 ${i === at ? '' : 'opacity-60 grayscale'}`}
               />
               <span className="min-w-0">
                 <span
-                  className={`block font-[family-name:var(--font-display)] text-3xl font-medium tracking-[-0.03em] transition-colors duration-500 sm:text-5xl ${i === at ? 'text-[#12355b]' : 'text-neutral-500'}`}
+                  className={`block font-[family-name:var(--font-display)] text-3xl font-medium tracking-[-0.03em] transition-colors duration-200 sm:text-5xl ${i === at ? 'text-[#12355b]' : 'text-neutral-500'}`}
                 >
                   {p.name}
                 </span>

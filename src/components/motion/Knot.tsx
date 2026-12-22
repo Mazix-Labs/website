@@ -38,7 +38,7 @@ export function KnotUnderline() {
   useEffect(() => {
     if (still) return;
     k.set(1);
-    const c = animate(k, 0, { delay: 0.7, duration: 1.7, ease: [0.6, 0, 0.1, 1] });
+    const c = animate(k, 0, { delay: 0.25, duration: 0.9, ease: [0.6, 0, 0.1, 1] });
     return () => c.stop();
   }, [k, still]);
   return (
@@ -64,7 +64,7 @@ export function KnotUnderline() {
 export function ScrollKnot() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.95', 'start 0.3'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 22 });
+  const smooth = useSpring(scrollYProgress, { stiffness: 220, damping: 34 });
   const d = useTransform(smooth, v => knotPath(Math.max(0, 1 - v), 1000, 160));
   const glow = useTransform(smooth, [0.75, 1], [0, 1]);
   return (
@@ -136,7 +136,7 @@ export function ApproachLine({ step }: { step: number }) {
   const rise = useMotionValue(0);
   const d = useTransform([knot, rise], ([k, r]: number[]) => knotPath(k, W, H, r));
   useEffect(() => {
-    const o = still ? { duration: 0 } : { duration: 1.1, ease: [0.6, 0, 0.15, 1] as const };
+    const o = still ? { duration: 0 } : { duration: 0.6, ease: [0.6, 0, 0.15, 1] as const };
     const a = animate(knot, STATES[step].knot, o);
     const b = animate(rise, STATES[step].rise, o);
     return () => {

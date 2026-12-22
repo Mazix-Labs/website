@@ -164,12 +164,12 @@ export function createBlocks(
     frame(dt: number, jump = false) {
       dt = Math.min(dt, 0.05);
       time += dt;
-      age += dt;
+      age += dt * 1.8; // how fast one shape turns into the next
       if (Math.abs(spinV) > 0.001) {
         drag += spinV * dt * 0.6;
         spinV *= Math.exp(-dt * 3);
       }
-      const ease = jump ? 1 : 1 - Math.exp(-dt * 2.6);
+      const ease = jump ? 1 : 1 - Math.exp(-dt * 5);
       const hx = inside ? mouse.x : 0;
       const hy = inside ? mouse.y : 0;
       rx += (tilt[shape][0] - hy * 0.12 - rx) * ease;
@@ -205,7 +205,7 @@ export function createBlocks(
       const burst = jump
         ? 0
         : Math.sin(Math.min(1, age / 1.25) * Math.PI) * (kind === 'team' ? 1.7 : 1.15);
-      const follow = age < 1.7 ? 2.2 + age * 3.2 : 11;
+      const follow = age < 1.7 ? 4 + age * 6 : 18;
       for (let i = 0; i < count; i++) {
         shapes[shape](i, time, spot, pick);
         const k = jump ? 1 : 1 - Math.exp(-dt * follow * (0.65 + seed[i] * 0.8));

@@ -285,7 +285,7 @@ export function createFlight(canvas: HTMLCanvasElement, light: boolean) {
   const T = [0, 0.18, 0.38, 0.55, 0.66, 0.8, 0.89, 1];
   let eye: CatmullRomCurve3;
   let look: CatmullRomCurve3;
-  let ratio = Math.min(window.devicePixelRatio || 1, light ? 1.75 : 1.6);
+  let ratio = Math.min(window.devicePixelRatio || 1, light ? 1.5 : 1.6);
   let top = 100;
   const size = () => {
     const w = canvas.clientWidth;
@@ -344,7 +344,7 @@ export function createFlight(canvas: HTMLCanvasElement, light: boolean) {
     /** Draws one frame. `to` is how far down the section the reader is. */
     frame(to: number, dt: number, jump = false) {
       time += Math.min(dt, 0.05);
-      at = jump ? to : at + (to - at) * (1 - Math.exp(-Math.min(dt, 0.1) * 5.5));
+      at = jump ? to : at + (to - at) * (1 - Math.exp(-Math.min(dt, 0.1) * 12));
       let k = 0;
       while (k < T.length - 2 && at > T[k + 1]) k++;
       const s =
