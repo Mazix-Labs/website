@@ -531,9 +531,9 @@ export const MAZIX: React.FC = () => {
             }}
             className="mt-7 max-w-2xl text-lg text-neutral-600 sm:text-xl"
           >
-            MAZIX is a Paris-based AI engineering studio for founders and CTOs. We find what’s
-            slowing your business down, then design and build the software, agents and automation
-            that fix it.
+            MAZIX is a Paris-based AI engineering studio for companies ready for their next level. We
+            find what’s slowing you down, then design and build the software, agents and automation
+            that take you into the AI era.
           </motion.p>
           <motion.div
             {...fade}

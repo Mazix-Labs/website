@@ -24,8 +24,8 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-/* Every sheet of paper is also a building: one box that starts as a page in a
-   storm, lands as a tile on the plan, then rises. Seen from above, the city
+/* Every sheet is also a building: one box that starts as a page, a chat, a
+   spreadsheet, a chart or a block of code in a storm, lands as a tile on the plan, then rises. Seen from above, the city
    spells MAZIX. All movement is worked out on the graphics card. */
 
 const WORDMARK =
@@ -73,6 +73,41 @@ void main(){
   float wob=sin(vL.x*60.+row*9.+seed*50.)*.13;
   float ink=step(abs(inRow-.55+wob),.13)*step(.1,vL.x)*step(vL.x,.15+.7*hash(vec2(row,seed*91.)))*step(.8,row)*step(.16,fract(vL.x*7.+hash(vec2(row,seed))));
   paper=mix(paper,vec3(.15,.27,.65),ink*.85)*(light*.6+.2);
+  // The other things a company runs on: spreadsheet, chat, dashboard, code.
+  float sort=floor(hash(vec2(seed*37.,4.))*5.); vec2 q=vec2(vL.x,vL.z);
+  if(sort>.5){
+    vec3 s;
+    if(sort<1.5){
+      vec2 cell=q*vec2(4.,11.), k=floor(cell), i=fract(cell);
+      s=mix(vec3(.93,.96,.95),vec3(.1,.45,.32),step(k.y,.5));
+      s=mix(s,vec3(.55,.83,.68),step(.8,hash(k+seed*53.))*step(.5,k.y));
+      s=mix(s,vec3(.2,.26,.3),step(abs(i.y-.5),.13)*step(.15,i.x)*step(i.x,.3+.5*hash(k+seed*17.))*step(.5,k.y)*.75);
+      s=mix(s,vec3(.66,.74,.72),max(step(.95,i.x),step(.92,i.y)));
+    } else if(sort<2.5){
+      float k=floor(q.y*7.), y=fract(q.y*7.), mine=step(.5,hash(vec2(k,seed*61.))), wide=.35+.4*hash(vec2(k,seed*29.));
+      float x=mix(q.x-.07,.93-q.x,mine);
+      vec2 d=abs(vec2(x-wide*.5,(y-.5)*.3))-vec2(wide*.5-.05,.06);
+      float bubble=1.-smoothstep(.045,.06,length(max(d,0.)));
+      s=mix(vec3(.88,.91,.96),mix(vec3(1.),vec3(.16,.42,.92),mine),bubble);
+      s=mix(s,mix(vec3(.45,.5,.58),vec3(.85,.92,1.),mine),bubble*step(abs(y-.5),.07)*step(.06,x)*step(x,wide-.08));
+    } else if(sort<3.5){
+      s=vec3(.07,.12,.2);
+      float k=floor(q.x*7.), i=fract(q.x*7.), high=.12+.36*hash(vec2(k,seed*43.));
+      s=mix(s,vec3(.35,.6,.95),step(.22,i)*step(i,.78)*step(.9-high,q.y)*step(q.y,.9)*step(.5,k)*step(k,5.5));
+      float line=.3-.1*q.x+.05*sin(q.x*9.+seed*40.);
+      s=mix(s,vec3(1.,.72,.3),(1.-smoothstep(.008,.018,abs(q.y-line)))*step(.1,q.x)*step(q.x,.9));
+      s=mix(s,vec3(.8,.87,.96),step(.07,q.y)*step(q.y,.11)*step(.1,q.x)*step(q.x,.5));
+    } else {
+      s=vec3(.09,.1,.14);
+      float k=floor(q.y*15.), y=fract(q.y*15.), in0=.1+.1*floor(hash(vec2(k,seed*13.))*3.), len=.2+.5*hash(vec2(k,seed*71.));
+      float part=floor((q.x-in0)*6.);
+      vec3 hue=.5+.45*cos(vec3(0.,2.1,4.2)+hash(vec2(part,k+seed*19.))*6.28);
+      s=mix(s,mix(hue,vec3(.75,.85,1.),.35),step(abs(y-.5),.2)*step(in0,q.x)*step(q.x,min(in0+len,.92))*step(.12,fract((q.x-in0)*6.))*step(.5,k)*step(k,13.5));
+    }
+    // Dark sheets need a lit edge to stand out from the night.
+    if(sort>2.5) s=mix(s*1.35,vec3(.42,.6,.86),step(min(min(q.x,1.-q.x)*1.5,min(q.y,1.-q.y)*2.1),.035));
+    paper=s*(light*.45+.42);
+  }
   // Building.
   float dx=min(vL.x,1.-vL.x), dz=min(vL.z,1.-vL.z), side=abs(n.x)>abs(n.z)?dz:dx, along=abs(n.x)>abs(n.z)?vL.z:vL.x;
   vec3 steel=vec3(.5,.64,.82), pale=vec3(.84,.91,1.);
