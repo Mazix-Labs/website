@@ -2,7 +2,7 @@
 // the text without running JavaScript. Also writes the sitemap.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
-const { render, PAGES, HOME } = await import('../dist-ssr/entry-server.js');
+const { render, missing, PAGES, HOME } = await import('../dist-ssr/entry-server.js');
 const SITE = 'https://mazix.io';
 const html = readFileSync('dist/index.html', 'utf8');
 const slot = '<div id="root"></div>';
@@ -24,7 +24,7 @@ const company = {
   url: `${SITE}/`,
   logo: `${SITE}/images/mazix-logo.png`,
   image: `${SITE}/images/mazix-share.png`,
-  description: HOME.description,
+  description: HOME.en.description,
   email: 'contact@mazix.io',
   address: {
     '@type': 'PostalAddress',
@@ -37,7 +37,11 @@ const company = {
   knowsAbout: ['AI agents', 'AI automation', 'Custom software development', 'AI strategy'],
 };
 
-const all = [{ path: '/', other: '/fr/', lang: 'en', ...HOME }, ...PAGES];
+const all = [
+  { path: '/', other: '/fr/', lang: 'en', ...HOME.en },
+  { path: '/fr/', other: '/', lang: 'fr', ...HOME.fr },
+  ...PAGES,
+];
 const pair = p => {
   const [en, fr] = p.lang === 'en' ? [p.path, p.other] : [p.other, p.path];
   return [
@@ -49,11 +53,11 @@ const pair = p => {
 
 for (const p of all) {
   const url = SITE + p.path;
-  const home = p.path === '/';
+  const home = !p.h1;
   const graph = [
     company,
     home
-      ? { '@type': 'WebSite', '@id': `${SITE}/#site`, name: 'MAZIX', url }
+      ? { '@type': 'WebSite', '@id': `${url}#site`, name: 'MAZIX', url, inLanguage: p.lang }
       : {
           '@type': 'WebPage',
           '@id': url,
@@ -64,7 +68,6 @@ for (const p of all) {
           about: { '@type': 'Service', name: p.menu, provider: { '@id': `${SITE}/#company` } },
         },
   ];
-  if (p.path === '/fr/') delete graph[1].about;
   const meta = [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
@@ -110,4 +113,5 @@ ${all
 </urlset>
 `
 );
+if (missing.size) throw new Error(`No French for: ${[...missing].join(' | ')}`);
 rmSync('dist-ssr', { recursive: true });

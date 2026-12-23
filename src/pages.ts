@@ -258,91 +258,6 @@ export const PAGES: Page[] = [
     ],
   },
   {
-    path: '/fr/',
-    other: '/',
-    lang: 'fr',
-    scene: 1,
-    menu: 'Accueil',
-    title: 'Agence IA à Paris : agents, automatisation, logiciels | MAZIX',
-    description:
-      'MAZIX est une agence IA à Paris. Nous concevons des agents IA, des automatisations et des logiciels sur mesure pour les entreprises qui veulent passer un cap.',
-    h1: 'L’agence IA à Paris qui construit ce qui vous fait passer un cap',
-    intro:
-      'MAZIX aide les entreprises à entrer dans l’ère de l’IA. Nous trouvons ce qui vous ralentit, puis nous concevons et construisons les agents, les automatisations et les logiciels qui règlent le problème.',
-    sections: [
-      {
-        h: 'Ce que nous construisons',
-        list: [
-          [
-            'Agents IA',
-            'Des assistants qui lisent, préparent et agissent dans vos outils, avec une personne aux commandes.',
-          ],
-          [
-            'Automatisation',
-            'Moins de ressaisie, de relances et de copier-coller entre vos logiciels.',
-          ],
-          [
-            'Logiciels sur mesure',
-            'Des applications web et mobiles pensées autour de votre façon de travailler.',
-          ],
-          [
-            'Stratégie IA',
-            'Où l’IA vous apporte vraiment quelque chose, dans quel ordre, et avec quel budget.',
-          ],
-          [
-            'Données et infrastructure',
-            'Des bases solides, avec la confidentialité et le RGPD prévus dès le départ.',
-          ],
-        ],
-      },
-      {
-        h: 'Pour qui',
-        p: [
-          'Une entreprise qui tourne encore avec du papier et des tableurs, une marque en ligne qui grandit trop vite pour ses outils, une start-up qui lance son produit : le point commun, c’est l’envie de passer au niveau supérieur.',
-          'Vous n’avez pas besoin d’une équipe technique. Nous parlons d’abord de votre activité, ensuite de technologie.',
-        ],
-      },
-      {
-        h: 'Comment ça se passe',
-        list: [
-          [
-            'Un appel de 30 minutes',
-            'Vous nous dites où ça coince. Nous vous disons franchement si la solution est l’IA, un logiciel, ou ni l’un ni l’autre.',
-          ],
-          [
-            'Blueprint, 2 à 4 semaines',
-            'Un diagnostic à prix fixe : vos opérations, vos données, une architecture, une feuille de route et un devis ferme. Il est à vous, quel que soit celui qui construit.',
-          ],
-          [
-            'Build, de quelques semaines à quelques mois',
-            'Nous construisons ce qui a été défini, avec un prix et un calendrier fixés à l’avance.',
-          ],
-        ],
-      },
-      {
-        h: 'Un exemple : Identity World',
-        p: [
-          'Cette société suédoise de développement personnel et organisationnel avait sa propre méthode de coaching, gérée à la main dans des documents et des tableurs. Nous en avons fait une plateforme multilingue, de la préparation au suivi, avec des espaces pour les participants, les coachs et les administrateurs. Elle est hébergée dans l’Union européenne.',
-        ],
-      },
-    ],
-    faq: [
-      [
-        'Travaillez-vous seulement à Paris ?',
-        'Non. Nous sommes basés à Paris et nous travaillons à distance avec des entreprises dans toute l’Europe.',
-      ],
-      [
-        'Combien coûte un projet d’IA ?',
-        'Cela dépend de ce qu’il faut construire. Réservez un appel, décrivez votre besoin et demandez votre devis.',
-      ],
-      [
-        'Faut-il déjà avoir des données propres ?',
-        'Non. Nous partons de ce que vous avez, et le diagnostic dit ce qu’il faut remettre en ordre.',
-      ],
-      ['À qui appartient le résultat ?', 'À vous : le code, les données et la documentation.'],
-    ],
-  },
-  {
     path: '/fr/agents-ia/',
     other: '/ai-agents/',
     lang: 'fr',
@@ -589,7 +504,14 @@ export const PAGES: Page[] = [
 ];
 
 export const HOME = {
-  title: 'MAZIX | AI Engineering Studio in Paris: Agents & Software',
-  description:
-    'MAZIX is an AI engineering studio in Paris. We design and build AI agents, automation and custom software for companies ready for their next level.',
+  en: {
+    title: 'MAZIX | AI Engineering Studio in Paris: Agents & Software',
+    description:
+      'MAZIX is an AI engineering studio in Paris. We design and build AI agents, automation and custom software for companies ready for their next level.',
+  },
+  fr: {
+    title: 'Agence IA à Paris : agents, automatisation, logiciels | MAZIX',
+    description:
+      'MAZIX est une agence IA à Paris. Nous concevons des agents IA, des automatisations et des logiciels sur mesure pour les entreprises qui veulent passer un cap.',
+  },
 };
