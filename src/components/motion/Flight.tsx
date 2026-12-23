@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { Builder } from './Builder';
+import { useT } from '../../i18n';
 
 const LINES = [
   { at: [-1, 0, 0.13, 0.18], text: 'Your company is a storm of ideas, messages, files and tools.' },
@@ -24,6 +25,7 @@ function Line({ p, at, text }: { p: MotionValue<number>; at: number[]; text: str
 
 /* Scroll-driven film: a storm of messages, sheets, charts, code and paper becomes a city that spells MAZIX. */
 export function Flight({ book }: { book: string }) {
+  const t = useT();
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const still = useReducedMotion();
@@ -102,7 +104,8 @@ export function Flight({ book }: { book: string }) {
     <section
       ref={section}
       data-dark
-      aria-label="From scattered work to one running system"
+      data-film
+      aria-label={t('From scattered work to one running system')}
       className={still ? 'relative h-screen' : 'relative h-[340vh]'}
     >
       <motion.div
@@ -114,13 +117,14 @@ export function Flight({ book }: { book: string }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#0b0d10] via-[#0b0d10]/60 to-transparent"
         />
-        {!still && LINES.map(l => <Line key={l.text} p={scrollYProgress} {...l} />)}
+        {!still &&
+          LINES.map(l => <Line key={l.text} p={scrollYProgress} at={l.at} text={t(l.text)} />)}
         <motion.div
           style={still ? undefined : { opacity: end, pointerEvents: endPointer }}
           className="absolute inset-x-5 bottom-[11vh] flex flex-col items-center gap-7 text-center text-white"
         >
           <p className="max-w-2xl font-[family-name:var(--font-display)] text-3xl font-medium leading-tight tracking-[-0.02em] sm:text-5xl">
-            What should we build for you?
+            {t('What should we build for you?')}
           </p>
           <a
             href={book}
@@ -128,7 +132,7 @@ export function Flight({ book }: { book: string }) {
             rel="noopener noreferrer"
             className="rounded-full bg-[#f7f6f2] px-7 py-3.5 text-sm font-semibold text-[#0b0d10] transition-transform hover:-translate-y-0.5"
           >
-            Book a call
+            {t('Book a call')}
           </a>
         </motion.div>
         {!still && (

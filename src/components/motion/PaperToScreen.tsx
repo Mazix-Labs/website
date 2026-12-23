@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useContext } from 'react';
+import { LangContext, useT } from '../../i18n';
 import { SHEETS } from './sheets';
+import { SHEETS_FR } from './sheets.fr';
 
 /* One document, two states. Drag the edge and every handwritten line
    becomes the same line in software, in the same place. */
@@ -7,17 +9,19 @@ export function PaperToScreen() {
   const [active, setActive] = useState(0);
   const [split, setSplit] = useState(52);
   const touched = useRef(false);
-  const sheet = SHEETS[active];
+  const t = useT();
+  const sheets = useContext(LangContext) === 'fr' ? SHEETS_FR : SHEETS;
+  const sheet = sheets[active];
 
   // One opening sweep, so people see that the edge moves.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
     let start = 0;
-    const run = (t: number) => {
+    const run = (now: number) => {
       if (touched.current) return;
-      if (!start) start = t;
-      const p = Math.min((t - start) / 1100, 1);
+      if (!start) start = now;
+      const p = Math.min((now - start) / 1100, 1);
       const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
       setSplit(96 - e * 44);
       if (p < 1) raf = requestAnimationFrame(run);
@@ -36,8 +40,8 @@ export function PaperToScreen() {
 
   return (
     <div className="demo">
-      <div className="tabs" role="group" aria-label="Choose a type of business">
-        {SHEETS.map((s, i) => (
+      <div className="tabs" role="group" aria-label={t('Choose a type of business')}>
+        {sheets.map((s, i) => (
           <button key={s.id} type="button" aria-pressed={i === active} onClick={() => setActive(i)}>
             {s.tab}
           </button>
@@ -45,10 +49,10 @@ export function PaperToScreen() {
       </div>
 
       <div className="stage" style={{ '--split': `${split}%` } as React.CSSProperties}>
-        <div className="layer app" aria-label={`${sheet.app}, in software`}>
+        <div className="layer app" aria-label={`${sheet.app}, ${t('in software')}`}>
           <div className="head">
             <strong>{sheet.app}</strong>
-            <span className="live">Up to date</span>
+            <span className="live">{t('Up to date')}</span>
           </div>
           {sheet.rows.map(r => (
             <div className="row" key={r.label}>
@@ -62,7 +66,7 @@ export function PaperToScreen() {
           </div>
         </div>
 
-        <div className="layer paper" aria-label={`${sheet.form}, on paper`}>
+        <div className="layer paper" aria-label={`${sheet.form}, ${t('on paper')}`}>
           <div className="head">
             <strong>{sheet.form}</strong>
             <span className="number">{sheet.number}</span>
@@ -103,11 +107,11 @@ export function PaperToScreen() {
           step={1}
           value={Math.round(split)}
           onChange={e => move(Number(e.target.value))}
-          aria-label="Drag to turn the paper form into software"
+          aria-label={t('Drag to turn the paper form into software')}
         />
       </div>
       <p className="hint">
-        Drag the edge. This is an example, and yours would be built from your own form.
+        {t('Drag the edge. This is an example, and yours would be built from your own form.')}
       </p>
     </div>
   );

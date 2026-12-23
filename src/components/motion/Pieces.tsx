@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   motion,
@@ -194,6 +195,7 @@ function Doc({ p, i, label }: { p: MotionValue<number>; i: number; label: string
   );
 }
 export function DocumentsToPlatform() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.65'] });
@@ -208,15 +210,15 @@ export function DocumentsToPlatform() {
         className="absolute inset-0 overflow-hidden rounded-2xl border border-neutral-900/15 bg-white"
       >
         <div className="flex h-[17%] items-center bg-[#12355b] pl-[3%] text-[11px] font-medium text-white sm:text-sm">
-          {SPACES.map(([t]) => (
-            <span key={t} className="w-[32.4%]">
-              {t}
+          {SPACES.map(([who]) => (
+            <span key={who} className="w-[32.4%]">
+              {t(who)}
             </span>
           ))}
         </div>
       </motion.div>
       {SPACES.flatMap(([, d]) => d).map((label, i) => (
-        <Doc key={label} p={p} i={i} label={label} />
+        <Doc key={label} p={p} i={i} label={t(label)} />
       ))}
     </div>
   );
@@ -236,6 +238,7 @@ const WIRES = [
   'M214 130H236V82H256',
 ];
 export function PlanDrawing({ built }: { built: boolean }) {
+  const say = useT();
   const ref = useRef<SVGSVGElement>(null);
   const seen = useInView(ref, { once: true, margin: '-90px' });
   const live = useInView(ref);
@@ -317,7 +320,7 @@ export function PlanDrawing({ built }: { built: boolean }) {
             transition={t(0.4 + i * 0.18)}
             fill={built && i === 3 ? '#fff' : '#0b0d10'}
           >
-            {label}
+            {say(label)}
           </motion.text>
         </g>
       ))}

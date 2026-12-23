@@ -16,6 +16,9 @@ import { Flight } from '../motion/Flight';
 import { Team } from '../motion/Team';
 import { PaperToScreen } from '../motion/PaperToScreen';
 import { ServiceScene } from '../motion/ServiceScene';
+import { LangSwitch } from '../LangSwitch';
+import { useT } from '../../i18n';
+import type { Lang } from '../../pages';
 const BASE = import.meta.env.BASE_URL;
 const mazixLogo = `${BASE}images/mazix-wordmark.svg`;
 const akselImg = `${BASE}images/team/Aksel.webp`;
@@ -276,6 +279,19 @@ const KEYWORDS = [
   'INTELLIGENCE ENGINEERING',
 ];
 
+const HEADLINE = {
+  en: {
+    before: ['We'],
+    accent: ['unlock', 'growth'],
+    after: ['for', 'those', 'building', 'what’s', 'next.'],
+  },
+  fr: {
+    before: ['Nous', 'libérons'],
+    accent: ['la', 'croissance'],
+    after: ['de', 'ceux', 'qui', 'construisent', 'demain.'],
+  },
+};
+
 /* ---- One headline word, rising on load ---- */
 const Rise = ({ i, children }: { i: number; children: React.ReactNode }) => (
   <span className="rise">
@@ -324,7 +340,9 @@ function SectionTag({
     </div>
   );
 }
-export const MAZIX: React.FC = () => {
+export const MAZIX = ({ lang }: { lang: Lang }) => {
+  const t = useT();
+  const head = HEADLINE[lang];
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const move = (e: PointerEvent) =>
@@ -435,32 +453,26 @@ export const MAZIX: React.FC = () => {
             <nav className="hidden items-center gap-8 md:flex">
               {NAV.map(n => (
                 <a
-                  key={n.label}
+                  key={t(n.label)}
                   href={n.href}
                   className="text-sm text-neutral-600 transition-colors hover:text-[#0b0d10]"
                 >
-                  {n.label}
+                  {t(n.label)}
                 </a>
               ))}
             </nav>
             <div className="flex items-center gap-3">
-              <a
-                href="/fr/"
-                aria-label="Voir le site en français"
-                className="px-2 py-2 text-sm font-medium text-neutral-600 transition-colors hover:text-[#0b0d10]"
-              >
-                FR
-              </a>
+              <LangSwitch lang={lang} en="/" fr="/fr/" />
               <a
                 href={CAL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden items-center gap-1.5 rounded-full bg-[#0b0d10] px-4 py-2 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 sm:inline-flex"
               >
-                Book a call <ArrowUpRight className="h-4 w-4" />
+                {t('Book a call')} <ArrowUpRight className="h-4 w-4" />
               </a>
               <button
-                aria-label="Toggle menu"
+                aria-label={t('Toggle menu')}
                 onClick={() => setMenuOpen(v => !v)}
                 className="grid h-9 w-9 place-items-center rounded-full border border-neutral-900/15 md:hidden"
               >
@@ -488,12 +500,12 @@ export const MAZIX: React.FC = () => {
                 <div className="flex flex-col gap-1 px-5 py-4">
                   {NAV.map(n => (
                     <a
-                      key={n.label}
+                      key={t(n.label)}
                       href={n.href}
                       onClick={() => setMenuOpen(false)}
                       className="rounded-lg px-3 py-3 text-base font-medium hover:bg-neutral-900/5"
                     >
-                      {n.label}
+                      {t(n.label)}
                     </a>
                   ))}
                   <a
@@ -503,7 +515,7 @@ export const MAZIX: React.FC = () => {
                     onClick={() => setMenuOpen(false)}
                     className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0b0d10] px-4 py-3 text-sm font-medium text-white"
                   >
-                    Book a call <ArrowUpRight className="h-4 w-4" />
+                    {t('Book a call')} <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
               </motion.nav>
@@ -517,20 +529,30 @@ export const MAZIX: React.FC = () => {
             {...fade}
             className="mb-6 inline-flex items-center gap-2 rounded-full border border-neutral-900/15 bg-white/50 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-neutral-600"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#12355b]" /> Intelligence Engineering
+            <span className="h-1.5 w-1.5 rounded-full bg-[#12355b]" />{' '}
+            {t('Intelligence Engineering')}
           </motion.p>
           <motion.h1
             {...fade}
             className="max-w-5xl text-[2.6rem] font-medium leading-[1.1] sm:leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[5.2rem]"
           >
-            <Rise i={0}>We</Rise>{' '}
+            {head.before.map((w, i) => (
+              <React.Fragment key={w}>
+                <Rise i={i}>{w}</Rise>{' '}
+              </React.Fragment>
+            ))}
             <span className="relative isolate inline-block whitespace-nowrap italic text-[#12355b]">
-              <Rise i={1}>unlock</Rise> <Rise i={2}>growth</Rise>
+              {head.accent.map((w, i) => (
+                <React.Fragment key={w}>
+                  {i > 0 && ' '}
+                  <Rise i={head.before.length + i}>{w}</Rise>
+                </React.Fragment>
+              ))}
               <KnotUnderline />
             </span>{' '}
-            {['for', 'those', 'building', 'what’s', 'next.'].map((w, i) => (
+            {head.after.map((w, i) => (
               <React.Fragment key={w}>
-                <Rise i={i + 3}>{w}</Rise>{' '}
+                <Rise i={head.before.length + head.accent.length + i}>{w}</Rise>{' '}
               </React.Fragment>
             ))}
           </motion.h1>
@@ -542,9 +564,9 @@ export const MAZIX: React.FC = () => {
             }}
             className="mt-7 max-w-2xl text-lg text-neutral-600 sm:text-xl"
           >
-            MAZIX is a Paris-based AI engineering studio for companies ready for their next level.
-            We find what’s slowing you down, then design and build the software, agents and
-            automation that take you into the AI era.
+            {t(
+              'MAZIX is a Paris-based AI engineering studio for companies ready for their next level. We find what’s slowing you down, then design and build the software, agents and automation that take you into the AI era.'
+            )}
           </motion.p>
           <motion.div
             {...fade}
@@ -560,14 +582,14 @@ export const MAZIX: React.FC = () => {
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-full bg-[#0b0d10] px-6 py-3.5 text-sm font-medium text-white transition-transform hover:-translate-y-0.5"
             >
-              Book a call
+              {t('Book a call')}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
             <a
               href="#services"
               className="inline-flex items-center gap-2 rounded-full border border-neutral-900/20 px-6 py-3.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-white"
             >
-              See what we do
+              {t('See what we do')}
             </a>
           </motion.div>
 
@@ -579,13 +601,13 @@ export const MAZIX: React.FC = () => {
             }}
             className="mt-14 font-mono text-xs uppercase tracking-[0.14em] text-neutral-600 sm:tracking-[0.2em]"
           >
-            Based in Paris · Working with teams across Europe
+            {t('Based in Paris · Working with teams across Europe')}
           </motion.p>
         </section>
 
         <Flight book={CAL} />
 
-        <VelocityMarquee items={KEYWORDS} />
+        <VelocityMarquee items={KEYWORDS.map(t)} />
 
         <div className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28">
           <PaperToScreen />
@@ -593,12 +615,12 @@ export const MAZIX: React.FC = () => {
 
         {/* ---------- SERVICES ---------- */}
         <section id="services" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-          <SectionTag index="01">Our services</SectionTag>
+          <SectionTag index="01">{t('Our services')}</SectionTag>
           <motion.h2
             {...fade}
             className="max-w-4xl text-3xl font-medium leading-[1.18] sm:leading-[1.05] tracking-[-0.02em] sm:text-5xl"
           >
-            Intelligence engineering for zero to one, and one to infinity.
+            {t('Intelligence engineering for zero to one, and one to infinity.')}
           </motion.h2>
           <motion.p
             {...fade}
@@ -608,8 +630,9 @@ export const MAZIX: React.FC = () => {
             }}
             className="mt-5 max-w-2xl text-neutral-600"
           >
-            One team across product, design, software, AI and data, pointed at whatever is blocking
-            your growth. From first build to company-wide systems.
+            {t(
+              'One team across product, design, software, AI and data, pointed at whatever is blocking your growth. From first build to company-wide systems.'
+            )}
           </motion.p>
           <div className="mt-10 lg:mt-4 lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-10">
             <div className="sticky top-[4.25rem] z-10 -mx-5 bg-[#f7f6f2] sm:-mx-8 lg:top-0 lg:order-2 lg:mx-0 lg:flex lg:h-screen lg:items-center lg:bg-transparent">
@@ -632,25 +655,27 @@ export const MAZIX: React.FC = () => {
                 >
                   <span className="font-mono text-sm text-[#12355b]">//{s.id}</span>
                   <h3 className="mt-3 text-3xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-5xl">
-                    {s.title}
+                    {t(s.title)}
                   </h3>
-                  <p className="mt-5 max-w-xl text-base text-neutral-700 sm:text-lg">{s.blurb}</p>
+                  <p className="mt-5 max-w-xl text-base text-neutral-700 sm:text-lg">
+                    {t(s.blurb)}
+                  </p>
                   <div className="mt-6 flex flex-wrap gap-2">
-                    {s.tags.map(t => (
+                    {s.tags.map(tag => (
                       <span
-                        key={t}
+                        key={tag}
                         className="rounded-full bg-neutral-950/5 px-3 py-1.5 font-mono text-xs text-neutral-600"
                       >
-                        {t}
+                        {t(tag)}
                       </span>
                     ))}
                   </div>
                   {s.more && (
                     <a
-                      href={s.more.href}
+                      href={t(s.more.href)}
                       className="group mt-7 inline-flex items-center gap-2 self-start font-medium text-[#12355b]"
                     >
-                      {s.more.label}
+                      {t(s.more.label)}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </a>
                   )}
@@ -662,22 +687,22 @@ export const MAZIX: React.FC = () => {
 
         {/* ---------- USE CASE ---------- */}
         <section id="use-case" className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-28">
-          <SectionTag index="02">Use case</SectionTag>
+          <SectionTag index="02">{t('Use case')}</SectionTag>
           <motion.h2
             {...fade}
             className="max-w-4xl text-3xl font-medium leading-[1.18] sm:leading-[1.05] tracking-[-0.02em] sm:text-5xl"
           >
-            {USE_CASE.title}
+            {t(USE_CASE.title)}
           </motion.h2>
           <p className="mt-5 font-mono text-xs uppercase tracking-[0.14em] text-neutral-600 sm:tracking-[0.2em]">
-            {USE_CASE.sector}
+            {t(USE_CASE.sector)}
           </p>
           <DocumentsToPlatform />
           <div className="mt-12 grid gap-px spot overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 md:grid-cols-3">
             {[
               {
                 n: '01',
-                label: 'The challenge',
+                label: t('The challenge'),
                 body: USE_CASE.challenge,
               },
               {
@@ -695,18 +720,18 @@ export const MAZIX: React.FC = () => {
                 <span className="font-mono text-sm text-[#12355b]">{c.n}</span>
                 <div>
                   <h3 className="text-xl font-medium tracking-[-0.01em]">{c.label}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{c.body}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{t(c.body)}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-6 flex flex-wrap gap-2">
-            {USE_CASE.tags.map(t => (
+            {USE_CASE.tags.map(tag => (
               <span
-                key={t}
+                key={tag}
                 className="rounded-full bg-neutral-950/5 px-3 py-1.5 font-mono text-xs text-neutral-600"
               >
-                {t}
+                {t(tag)}
               </span>
             ))}
           </div>
@@ -722,17 +747,18 @@ export const MAZIX: React.FC = () => {
           <div className="approach-inner mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
             <div className="mb-8 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-400">
               <span className="text-[#7fa3d1]">/03</span>
-              <span>How we work</span>
+              <span>{t('How we work')}</span>
             </div>
             <motion.h2
               {...fade}
               className="max-w-3xl text-3xl font-medium leading-[1.18] tracking-[-0.02em] sm:leading-[1.05] sm:text-5xl"
             >
-              Diagnose. Define. Design. Build. Unlock.
+              {t('Diagnose. Define. Design. Build. Unlock.')}
             </motion.h2>
             <p className="mt-5 max-w-2xl text-neutral-400">
-              We stay pointed at the business problem, not the feature list. Five steps, one
-              accountable team, from first diagnosis to measurable growth.
+              {t(
+                'We stay pointed at the business problem, not the feature list. Five steps, one accountable team, from first diagnosis to measurable growth.'
+              )}
             </p>
 
             <div ref={approachRef} className="mt-14 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
@@ -749,7 +775,7 @@ export const MAZIX: React.FC = () => {
                   >
                     <span className="font-mono text-sm">{a.step}</span>
                     <span className="text-2xl font-medium tracking-[-0.01em] sm:text-3xl">
-                      {a.title}
+                      {t(a.title)}
                     </span>
                     {activeStep === i && (
                       <motion.span
@@ -789,10 +815,10 @@ export const MAZIX: React.FC = () => {
                     }}
                   >
                     <h3 className="text-2xl font-medium sm:text-3xl">
-                      {APPROACH[activeStep].title}
+                      {t(APPROACH[activeStep].title)}
                     </h3>
                     <p className="mt-4 min-h-[7.5rem] max-w-md text-neutral-400 sm:min-h-[6rem]">
-                      {APPROACH[activeStep].body}
+                      {t(APPROACH[activeStep].body)}
                     </p>
                   </motion.div>
                 </AnimatePresence>
@@ -803,12 +829,12 @@ export const MAZIX: React.FC = () => {
 
         {/* ---------- ENGAGEMENT MODELS ---------- */}
         <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-          <SectionTag index="04">How we engage</SectionTag>
+          <SectionTag index="04">{t('How we engage')}</SectionTag>
           <motion.h2
             {...fade}
             className="max-w-3xl text-3xl font-medium leading-[1.18] sm:leading-[1.05] tracking-[-0.02em] sm:text-5xl"
           >
-            Diagnose first. Then build it properly.
+            {t('Diagnose first. Then build it properly.')}
           </motion.h2>
           <div className="mt-12 grid gap-px spot overflow-hidden rounded-2xl border border-neutral-900/10 bg-neutral-900/10 md:grid-cols-2">
             {ENGAGEMENTS.map(e => (
@@ -816,26 +842,26 @@ export const MAZIX: React.FC = () => {
                 <div className="flex items-baseline justify-between">
                   <span className="font-mono text-sm text-[#12355b]">{e.n}</span>
                   <span className="font-mono text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-neutral-600">
-                    {e.meta}
+                    {t(e.meta)}
                   </span>
                 </div>
                 <PlanDrawing built={e.title === 'Build'} />
                 <div>
                   <h3 className="text-xl font-medium tracking-[-0.01em]">{e.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{e.body}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600">{t(e.body)}</p>
                 </div>
               </div>
             ))}
           </div>
           <p className="mt-8 text-lg text-neutral-600">
-            Every quote depends on what you need built.{' '}
+            {t('Every quote depends on what you need built.')}{' '}
             <a
               href={CAL}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-[#12355b] underline underline-offset-4 hover:text-[#0b0d10]"
             >
-              Book a call and ask for yours
+              {t('Book a call and ask for yours')}
             </a>
             .
           </p>
@@ -847,9 +873,9 @@ export const MAZIX: React.FC = () => {
             {STATS.map(s => (
               <div key={s.label}>
                 <div className="text-4xl font-medium tracking-[-0.02em] sm:text-6xl">
-                  <Odometer value={s.value} suffix={s.suffix} />
+                  <Odometer value={s.value} suffix={t(s.suffix)} />
                 </div>
-                <p className="mt-2 text-sm text-neutral-600">{s.label}</p>
+                <p className="mt-2 text-sm text-neutral-600">{t(s.label)}</p>
               </div>
             ))}
           </div>
@@ -857,12 +883,12 @@ export const MAZIX: React.FC = () => {
 
         {/* ---------- ABOUT US ---------- */}
         <section id="about" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-          <SectionTag index="05">About us</SectionTag>
+          <SectionTag index="05">{t('About us')}</SectionTag>
           <motion.h2
             {...fade}
             className="max-w-4xl text-3xl font-medium leading-[1.18] sm:leading-[1.08] tracking-[-0.02em] sm:text-5xl"
           >
-            A small senior team that builds AI systems businesses actually run on.
+            {t('A small senior team that builds AI systems businesses actually run on.')}
           </motion.h2>
           <motion.p
             {...fade}
@@ -872,8 +898,9 @@ export const MAZIX: React.FC = () => {
             }}
             className="mt-6 max-w-3xl text-lg text-neutral-600"
           >
-            MAZIX brings product, software, AI and data engineering under one roof, so one
-            accountable team takes you from the first diagnosis to a system in production.
+            {t(
+              'MAZIX brings product, software, AI and data engineering under one roof, so one accountable team takes you from the first diagnosis to a system in production.'
+            )}
           </motion.p>
 
           {/* pillars */}
@@ -882,8 +909,8 @@ export const MAZIX: React.FC = () => {
               <div key={p.title} className="flex flex-col gap-6 bg-[#f7f6f2] p-7">
                 <span className="font-mono text-sm text-[#12355b]">{p.n}</span>
                 <div>
-                  <h3 className="text-xl font-medium tracking-[-0.01em]">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">{p.body}</p>
+                  <h3 className="text-xl font-medium tracking-[-0.01em]">{t(p.title)}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">{t(p.body)}</p>
                 </div>
               </div>
             ))}
@@ -895,18 +922,19 @@ export const MAZIX: React.FC = () => {
             className="mt-20 scroll-mt-24 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-600"
           >
             <span className="text-[#12355b]">◇</span>
-            <span>The MAZIX team</span>
+            <span>{t('The MAZIX team')}</span>
           </div>
-          <Team people={TEAM} />
+          <Team people={TEAM.map(p => ({ ...p, role: t(p.role) }))} />
 
           {/* team experience — moving colour logos */}
           <div className="mt-16 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-600">
             <span className="text-[#12355b]">◇</span>
-            <span>Team experience</span>
+            <span>{t('Team experience')}</span>
           </div>
           <p className="mt-4 max-w-2xl text-neutral-600">
-            MAZIX is built by engineers and operators with experience scaling systems in complex
-            organisations.
+            {t(
+              'MAZIX is built by engineers and operators with experience scaling systems in complex organisations.'
+            )}
           </p>
           <PartnerLogos />
         </section>
@@ -917,14 +945,15 @@ export const MAZIX: React.FC = () => {
             <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
               <div className="lg:order-1">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-400">
-                  Let’s unblock your growth
+                  {t('Let’s unblock your growth')}
                 </p>
                 <h2 className="mt-6 max-w-4xl text-3xl font-medium leading-[1.18] tracking-[-0.02em] sm:leading-[1.05] sm:text-6xl">
-                  Something is slowing you down. Let’s find it, and build the fix.
+                  {t('Something is slowing you down. Let’s find it, and build the fix.')}
                 </h2>
                 <p className="mt-6 max-w-2xl text-lg text-neutral-400">
-                  Tell us where things are stuck. In 30 minutes we’ll pinpoint the bottleneck and
-                  tell you honestly whether AI, software, or neither is the fix.
+                  {t(
+                    'Tell us where things are stuck. In 30 minutes we’ll pinpoint the bottleneck and tell you honestly whether AI, software, or neither is the fix.'
+                  )}
                 </p>
                 <div className="mt-10 flex flex-wrap items-center gap-4">
                   <a
@@ -933,7 +962,7 @@ export const MAZIX: React.FC = () => {
                     rel="noopener noreferrer"
                     className="group inline-flex items-center gap-2 rounded-full bg-[#f7f6f2] px-7 py-3.5 text-sm font-semibold text-[#0b0d10] transition-transform hover:-translate-y-0.5"
                   >
-                    Book a call
+                    {t('Book a call')}
                     <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
                   <a
@@ -951,7 +980,7 @@ export const MAZIX: React.FC = () => {
                 href={CAL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open the booking calendar"
+                aria-label={t('Open the booking calendar')}
                 className="block lg:order-2"
               >
                 <Blocks
@@ -971,12 +1000,12 @@ export const MAZIX: React.FC = () => {
             <div>
               <Logo />
               <p className="mt-4 max-w-xs text-sm text-neutral-500">
-                The AI engineering studio that helps ambitious companies unblock growth.
+                {t('The AI engineering studio that helps ambitious companies unblock growth.')}
               </p>
             </div>
             <div className="text-sm">
               <p className="font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] text-neutral-600">
-                Contact
+                {t('Contact')}
               </p>
               <a
                 href="mailto:contact@mazix.io"
@@ -991,18 +1020,18 @@ export const MAZIX: React.FC = () => {
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex items-center gap-1.5 font-medium text-[#12355b] transition-colors hover:text-[#0b0d10]"
               >
-                Book a call <ArrowUpRight className="h-4 w-4" />
+                {t('Book a call')} <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
             <div className="flex flex-col gap-3 text-sm md:items-end">
               <div className="flex flex-wrap gap-x-5 gap-y-2">
                 {NAV.map(n => (
                   <a
-                    key={n.label}
+                    key={t(n.label)}
                     href={n.href}
                     className="text-neutral-600 transition-colors hover:text-[#0b0d10]"
                   >
-                    {n.label}
+                    {t(n.label)}
                   </a>
                 ))}
               </div>

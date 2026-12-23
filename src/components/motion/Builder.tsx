@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../i18n';
 
 /* A system that plans, builds and then runs itself. Drawn on a plain 2D canvas
    with a small projection of its own, so it needs no 3D library. */
@@ -49,6 +50,7 @@ function makeTowers(): Tower[] {
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 export function Builder() {
+  const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState(0);
 
@@ -414,12 +416,12 @@ export function Builder() {
             key={p}
             className={`border-t-2 pt-2 transition-colors duration-500 ${i <= phase ? 'border-[#7fa3d1]' : 'border-white/15'} ${i === phase ? 'text-white' : 'text-neutral-400'}`}
           >
-            {p}
+            {t(p)}
           </li>
         ))}
       </ol>
       <p className="pointer-events-none absolute inset-x-6 bottom-6 text-sm text-neutral-400 sm:inset-x-10 sm:bottom-9">
-        Tap anywhere to build more.
+        {t('Tap anywhere to build more.')}
       </p>
     </div>
   );

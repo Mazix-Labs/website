@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CAL, PAGES, type Page } from '../pages';
+import { LangSwitch } from './LangSwitch';
 import { Blocks } from './motion/Blocks';
 import { ServiceScene } from './motion/ServiceScene';
 
@@ -7,8 +8,6 @@ const WORDS = {
   en: {
     home: '/',
     book: 'Book a call',
-    swap: 'FR',
-    swapLabel: 'Voir cette page en français',
     faq: 'Questions people ask us',
     more: 'More of what we build',
     end: 'Something is slowing you down. Let’s find it, and build the fix.',
@@ -18,8 +17,6 @@ const WORDS = {
   fr: {
     home: '/fr/',
     book: 'Réserver un appel',
-    swap: 'EN',
-    swapLabel: 'Read this page in English',
     faq: 'Les questions qu’on nous pose',
     more: 'Ce que nous construisons aussi',
     end: 'Quelque chose vous ralentit. Trouvons-le, et construisons la solution.',
@@ -30,7 +27,7 @@ const WORDS = {
 
 export function Landing({ page }: { page: Page }) {
   const t = WORDS[page.lang];
-  const pages = PAGES.filter(p => p.lang === page.lang && p.path !== '/fr/');
+  const pages = PAGES.filter(p => p.lang === page.lang);
   const h2 =
     'font-[family-name:var(--font-display)] text-3xl font-medium leading-[1.1] tracking-[-0.02em] sm:text-4xl';
   const book = (cls: string) => (
@@ -38,7 +35,7 @@ export function Landing({ page }: { page: Page }) {
       href={CAL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-transform hover:-translate-y-0.5 ${cls}`}
+      className={`shrink-0 items-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-transform hover:-translate-y-0.5 ${cls}`}
     >
       {t.book} <ArrowUpRight className="h-4 w-4" />
     </a>
@@ -69,14 +66,12 @@ export function Landing({ page }: { page: Page }) {
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <a
-              href={page.other}
-              aria-label={t.swapLabel}
-              className="px-2 py-2 text-sm font-medium text-neutral-600 hover:text-[#0b0d10]"
-            >
-              {t.swap}
-            </a>
-            {book('bg-[#0b0d10] px-4 py-2 text-white')}
+            <LangSwitch
+              lang={page.lang}
+              en={page.lang === 'en' ? page.path : page.other}
+              fr={page.lang === 'fr' ? page.path : page.other}
+            />
+            {book('hidden sm:inline-flex bg-[#0b0d10] px-4 py-2 text-white')}
           </div>
         </div>
       </header>
@@ -88,7 +83,7 @@ export function Landing({ page }: { page: Page }) {
               {page.h1}
             </h1>
             <p className="mt-6 max-w-xl text-lg text-neutral-600">{page.intro}</p>
-            <div className="mt-8">{book('bg-[#0b0d10] px-6 py-3.5 text-white')}</div>
+            <div className="mt-8">{book('inline-flex bg-[#0b0d10] px-6 py-3.5 text-white')}</div>
           </div>
           <Blocks
             kind="services"
@@ -139,7 +134,7 @@ export function Landing({ page }: { page: Page }) {
 
         <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
           <div className="border-t border-neutral-900/15 pt-14">
-            <h2 className={h2}>{page.path === '/fr/' ? 'Voir en détail' : t.more}</h2>
+            <h2 className={h2}>{t.more}</h2>
             <ul className="mt-6">
               {pages
                 .filter(p => p !== page)
@@ -162,7 +157,7 @@ export function Landing({ page }: { page: Page }) {
           <div className="rounded-[2rem] bg-[#0b0d10] px-6 py-16 text-white sm:px-16 sm:py-24">
             <h2 className={`${h2} max-w-3xl sm:text-5xl`}>{t.end}</h2>
             <p className="mb-9 mt-6 max-w-xl text-lg text-white/70">{t.endSub}</p>
-            {book('bg-[#f7f6f2] px-6 py-3.5 text-[#0b0d10]')}
+            {book('inline-flex bg-[#f7f6f2] px-6 py-3.5 text-[#0b0d10]')}
           </div>
         </section>
       </main>

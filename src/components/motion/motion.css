@@ -402,9 +402,12 @@
 }
 
 /* Header over dark scenes */
-header.on-dark nav a,
-header.on-dark a[href='/fr/'] {
-  color: rgb(255 255 255 / 75%);
+header.on-dark nav a {
+  color: #fff;
+}
+header.on-dark .flag svg {
+  --tw-ring-color: #7fa3d1;
+  --tw-ring-offset-color: #0b0d10;
 }
 header.on-dark button {
   color: #fff;

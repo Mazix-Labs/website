@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { useT } from '../../i18n';
 
 /* Small looping drawings, one for each service. All CSS, so they stop for
    people who ask for less motion and rest on the finished picture. */
@@ -56,6 +57,7 @@ const IDEAS = [
   [290, 60, 274, 138, 8],
 ];
 function Strategy() {
+  const say = useT();
   return (
     <>
       <path d="M50 20V172H326" fill="none" stroke="#6e6c64" strokeWidth="1.5" />
@@ -84,25 +86,26 @@ function Strategy() {
       ))}
       <g className="scene-late" fontSize="12" fill={NAVY} fontWeight="600">
         <text x="114" y="44">
-          Start here
+          {say('Start here')}
         </text>
       </g>
       <text x="58" y="30" fontSize="11" fill="#6e6c64">
-        Value
+        {say('Value')}
       </text>
       <text x="286" y="188" fontSize="11" fill="#6e6c64">
-        Effort
+        {say('Effort')}
       </text>
     </>
   );
 }
 
 function Agents() {
+  const say = useT();
   return (
     <>
       <rect x="40" y="16" width="190" height="34" rx="17" fill={INK} />
       <text x="58" y="38" fontSize="13" fill="#fff">
-        Chase the late invoices
+        {say('Chase the late invoices')}
       </text>
       {['Find what’s overdue', 'Match each one to its order', 'Draft the reminders'].map((t, i) => (
         <g key={t} className="scene-step" style={v({ '--i': i })}>
@@ -118,14 +121,14 @@ function Agents() {
             style={v({ '--i': i })}
           />
           <text x="78" y={78.5 + i * 28} fontSize="13" fill={INK}>
-            {t}
+            {say(t)}
           </text>
         </g>
       ))}
       <g className="scene-step" style={v({ '--i': 3.6 })}>
         <rect x="156" y="154" width="164" height="34" rx="17" fill={NAVY} />
         <text x="238" y="176" fontSize="13" fill="#fff" textAnchor="middle">
-          Ready for your OK
+          {say('Ready for your OK')}
         </text>
       </g>
     </>
@@ -138,6 +141,7 @@ const LANES = [
   'M84 160C150 160 130 100 180 100H276',
 ];
 function Automation() {
+  const say = useT();
   return (
     <>
       {LANES.map(d => (
@@ -171,14 +175,14 @@ function Automation() {
             strokeWidth="1.5"
           />
           <text x="55" y={44.5 + i * 60} fontSize="12" textAnchor="middle" fill={INK}>
-            {t}
+            {say(t)}
           </text>
         </g>
       ))}
       <circle className="scene-pulse" cx="180" cy="100" r="17" fill={INK} />
       <rect x="274" y="80" width="66" height="40" rx="10" fill={NAVY} />
       <text x="307" y="104.5" fontSize="13" textAnchor="middle" fill="#fff">
-        Done
+        {say('Done')}
       </text>
     </>
   );
